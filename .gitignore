@@ -3,3 +3,7 @@ dist
 *.local
 .DS_Store
 __pycache__
+
+# Generados (npm run assets / tsc -b)
+assets-png/
+*.tsbuildinfo
