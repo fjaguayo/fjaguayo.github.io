@@ -1,6 +1,6 @@
 # FJAH City · Instrucciones para Claude Code
 
-Este archivo va en la raíz del repo `fjaguayo/fjaguayo.github.io`. Resume lo decidido en la sesión de planificación y define el trabajo de la **fase 1**. Las especificaciones originales completas están en `Reglas/especificaciones_del_proyecto_fjah_city.md`. Si algo de ese documento contradice este archivo, manda este archivo.
+Este archivo vive en `.claude/CLAUDE.md` del repo `fjaguayo/fjaguayo.github.io` (Claude Code lo lee desde ahí). Resume lo decidido en la sesión de planificación y define el trabajo de la **fase 1**. Las especificaciones originales completas están en `docs/especificaciones.md`. Si algo de ese documento contradice este archivo, manda este archivo.
 
 ## Qué es el proyecto
 
@@ -26,7 +26,7 @@ FJAH City es el **portfolio web personal** de Francisco Javier Aguayo Hernández
 
 ## Estado del repo
 
-- **`main`** solo tiene los assets originales en `Imagenes/` (JPG de 2048×2048 con fondo blanco, y el mapa de 2752×1536) y `Reglas/`. El portfolio antiguo se retiró a propósito, así que ahora mismo la web publicada no muestra nada.
+- **`main`** solo tiene los assets originales en `Imagenes/` (JPG de 2048×2048 con fondo blanco, y el mapa de 2752×1536) y las especificaciones (hoy en `docs/`). El portfolio antiguo se retiró a propósito, así que ahora mismo la web publicada no muestra nada.
 - **`fjah-city`** es un prototipo anterior con un mapa SVG de relleno, bloques de colores en lugar de edificios, pan/zoom, HUD y modales. Se hizo antes de cerrar el plan. Úsalo solo como referencia; la fase 1 parte de `main` en una rama nueva, `fase-1`.
 - **Los assets los sube Javier.** No toques ni borres los originales de `Imagenes/`: los procesados se generan a partir de ellos en otra carpeta.
 
