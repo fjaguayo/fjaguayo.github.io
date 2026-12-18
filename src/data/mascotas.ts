@@ -5,7 +5,7 @@ import HIT from './mascotasHit.json'
  * x, y = punto de apoyo (centro de la base) en % del mapa; width = % del ancho del mapa.
  */
 
-export type PetKind = 'lola' | 'an' | 'palo' | 'reina' | 'isopodo'
+export type PetKind = 'lola' | 'an' | 'palo' | 'reina' | 'isopodo' | 'milo'
 
 export interface Pet {
   name: string
@@ -54,6 +54,13 @@ export const PETS: Record<PetKind, Pet> = {
     info: 'Pequeños crustáceos de tierra que se esconden bajo los troncos y se comen la materia orgánica que se descompone.',
     infoEn: 'Tiny land crustaceans that hide under the logs and eat decaying organic matter.',
   },
+  milo: {
+    name: 'Milo',
+    species: 'Conejo marrón',
+    speciesEn: 'Brown rabbit',
+    info: 'El último en llegar al parque. Lo verás sentado en la estantería, entre los terrarios de los jerbos.',
+    infoEn: 'The newest arrival at the park. You will find him sitting on the shelf, between the gerbils\' tanks.',
+  },
 }
 
 export interface Placement {
@@ -74,6 +81,7 @@ export const PLACEMENTS: Placement[] = [
   { id: 'isopodo', x: 94.22, y: 94.16, width: 4 },
   { id: 'isopodo', x: 68.34, y: 93.5, width: 4 },
   { id: 'isopodo', x: 86.23, y: 92.83, width: 4 },
+  { id: 'milo', x: 48.3, y: 48, width: 13 },
 ]
 
 export const PET_HIT = HIT as Record<PetKind, { width: number; height: number; polygons: number[][][] }>
