@@ -58,62 +58,88 @@ export default function AdminApp() {
 // ---------------------------------------------------------------------------
 
 function Login({ onToken }: { onToken: (t: string) => void }) {
-  // con contraseña si ya está configurada; si no, con el token de GitHub
+  // Con la contraseña ya configurada solo se pide la contraseña. La primera vez (o si el token
+  // caduca) hay un paso de configuración: token de GitHub + contraseña nueva, en una sola pantalla.
   const [vault, setVault] = useState<Vault | null | undefined>(undefined)
-  const [mode, setMode] = useState<'password' | 'token'>('password')
-  const [value, setValue] = useState('')
+  const [setup, setSetup] = useState(false)
+  const [password, setPassword] = useState('')
+  const [token, setToken] = useState('')
+  const [pw1, setPw1] = useState('')
+  const [pw2, setPw2] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     void fetchVault().then((v) => {
       setVault(v)
-      if (!v) setMode('token')
+      if (!v) setSetup(true)
     })
   }, [])
 
-  const switchMode = (m: 'password' | 'token') => {
-    setMode(m)
-    setValue('')
-    setError('')
-  }
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!value.trim()) return
-    setBusy(true)
-    setError('')
+  const checkToken = async (t: string): Promise<boolean> => {
     try {
-      let t = value.trim()
-      if (mode === 'password') {
-        const token = vault ? await unlock(vault, value) : null
-        if (!token) {
-          setError('Contraseña incorrecta.')
-          return
-        }
-        t = token
-      }
       const { canPush } = await new GitHub(t).check()
       if (!canPush) {
         setError('El token es válido, pero no tiene permiso de escritura. Asígnele "Contents: Read and write".')
-        return
+        return false
       }
-      sessionStorage.setItem(TOKEN_KEY, t)
-      onToken(t)
+      return true
     } catch (err) {
       setError(
         err instanceof GitHubError && (err.status === 401 || err.status === 404)
-          ? mode === 'password'
-            ? 'La contraseña es correcta, pero el token asociado ya no es válido (puede haber caducado). Acceda con un token nuevo y vuelva a configurar la contraseña.'
-            : `El token no es válido o no tiene acceso a ${REPO}. Compruebe que está completo y que el repositorio está seleccionado.`
+          ? `El token no es válido o no tiene acceso a ${REPO}. Compruebe que está completo y que el repositorio está seleccionado.`
           : 'No se ha podido conectar con GitHub. Inténtelo de nuevo en unos instantes.',
       )
+      return false
+    }
+  }
+
+  const enter = (t: string) => {
+    sessionStorage.setItem(TOKEN_KEY, t)
+    onToken(t)
+  }
+
+  const submitPassword = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!vault || !password) return
+    setBusy(true)
+    setError('')
+    const t = await unlock(vault, password)
+    if (!t) {
+      setError('Contraseña incorrecta.')
+      setBusy(false)
+      return
+    }
+    if (await checkToken(t)) enter(t)
+    else setError('La contraseña es correcta, pero el acceso a GitHub ha caducado. Pulse «Configurar el acceso de nuevo».')
+    setBusy(false)
+  }
+
+  const pwOk = pw1.length >= 10 && pw1 === pw2
+  const submitSetup = async (e: FormEvent) => {
+    e.preventDefault()
+    const t = token.trim()
+    if (!t || !pwOk) return
+    setBusy(true)
+    setError('')
+    try {
+      if (!(await checkToken(t))) return
+      const v = await lock(t, pw1)
+      await new GitHub(t).commit({ [VAULT_PATH]: utf8(toJson(v)) }, 'Panel: configura la contraseña de acceso')
+      enter(t)
+    } catch (err) {
+      setError(`No se ha podido guardar la configuración: ${err instanceof Error ? err.message : 'error desconocido'}`)
     } finally {
       setBusy(false)
     }
   }
 
-  const byPassword = mode === 'password'
+  const errorBox = error && (
+    <p className="mt-4 mb-0 flex gap-2 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800 ring-1 ring-red-200 ring-inset">
+      <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+      {error}
+    </p>
+  )
 
   return (
     <div className="flex min-h-full flex-col items-center justify-center bg-slate-50 px-4 py-12">
@@ -124,88 +150,129 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
           <p className="m-0 text-xs text-slate-500">Panel de administración</p>
         </div>
       </div>
-      <form onSubmit={submit} className="w-full max-w-[440px] rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="px-7 pt-7 pb-6">
-          <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900">Iniciar sesión</h1>
-          <p className="mt-1.5 mb-6 text-sm text-slate-500">
-            {vault === undefined
-              ? 'Comprobando el método de acceso…'
-              : byPassword
-                ? 'Introduzca la contraseña del panel.'
-                : `Acceso con un token personal de GitHub con permiso sobre ${REPO}.`}
-          </p>
-          {/* el usuario oculto deja que el gestor de contraseñas guarde la clave */}
-          <input type="text" name="username" autoComplete="username" value={byPassword ? 'admin' : OWNER} readOnly hidden />
-          <label htmlFor="secret" className="mb-1.5 block text-sm font-medium text-slate-800">
-            {byPassword ? 'Contraseña' : 'Token de acceso'}
-          </label>
-          <input
-            id="secret"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            placeholder={byPassword ? '' : 'github_pat_…'}
-            value={value}
-            disabled={vault === undefined}
-            onChange={(e) => setValue(e.target.value)}
-            className={`${inputCls} ${byPassword ? '' : 'font-mono'}`}
-          />
-          {error && (
-            <p className="mt-3 mb-0 flex gap-2 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800 ring-1 ring-red-200 ring-inset">
-              <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
-              {error}
-            </p>
-          )}
-          <div className="mt-5">
-            <Btn type="submit" variant="primary" full disabled={busy || !value.trim() || vault === undefined}>
-              {busy ? 'Verificando…' : 'Acceder'}
-            </Btn>
+
+      {vault === undefined ? (
+        <p className="text-sm text-slate-500">Cargando…</p>
+      ) : !setup ? (
+        <form onSubmit={submitPassword} className="w-full max-w-[400px] rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="px-7 pt-7 pb-6">
+            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900">Iniciar sesión</h1>
+            <p className="mt-1.5 mb-6 text-sm text-slate-500">Introduzca la contraseña del panel.</p>
+            <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-800">
+              Contraseña
+            </label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputCls}
+            />
+            {errorBox}
+            <div className="mt-5">
+              <Btn type="submit" variant="primary" full disabled={busy || !password}>
+                {busy ? 'Verificando…' : 'Acceder'}
+              </Btn>
+            </div>
           </div>
-          {vault && (
-            <p className="mt-4 mb-0 text-center text-sm">
-              <button
-                type="button"
-                onClick={() => switchMode(byPassword ? 'token' : 'password')}
-                className="cursor-pointer border-0 bg-transparent p-0 font-medium text-blue-700 hover:underline"
-              >
-                {byPassword ? 'Acceder con un token de GitHub' : 'Acceder con contraseña'}
-              </button>
+          <div className="rounded-b-xl border-t border-slate-200 bg-slate-50 px-7 py-3 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setSetup(true)
+                setError('')
+              }}
+              className="cursor-pointer border-0 bg-transparent p-0 text-xs text-slate-500 hover:text-slate-800 hover:underline"
+            >
+              Configurar el acceso de nuevo
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={submitSetup} className="w-full max-w-[480px] rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="px-7 pt-7 pb-6">
+            <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900">Configuración del acceso</h1>
+            <p className="mt-1.5 mb-6 text-sm leading-relaxed text-slate-500">
+              Solo se hace una vez. A partir de ahora se entrará al panel únicamente con la contraseña que elija aquí.
             </p>
-          )}
-        </div>
-        {!byPassword && (
-          <details className="group border-t border-slate-200 bg-slate-50 px-7 py-4 text-sm text-slate-600">
-            <summary className="cursor-pointer list-none font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="chevron" className="h-3.5 w-3.5 text-slate-400 transition-transform group-open:rotate-90" />
-                Cómo obtener un token
-              </span>
-            </summary>
-            <ol className="mt-3 mb-0 list-decimal space-y-1.5 pl-5 leading-relaxed">
-              <li>
-                Abra el{' '}
-                <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700">
-                  formulario de GitHub
-                </a>
-                , que ya incluye la configuración necesaria.
-              </li>
-              <li>
-                En <b className="font-medium text-slate-800">Repository access</b>, seleccione <b className="font-medium text-slate-800">Only select repositories</b> y
-                marque <b className="font-medium text-slate-800">{REPO}</b>.
-              </li>
-              <li>
-                Compruebe los permisos: <b className="font-medium text-slate-800">Contents: Read and write</b> y{' '}
-                <b className="font-medium text-slate-800">Actions: Read</b>.
-              </li>
-              <li>
-                Pulse <b className="font-medium text-slate-800">Generate token</b> y pegue el token en este formulario. Después podrá configurar una contraseña
-                desde el panel.
-              </li>
-            </ol>
-            <p className="mt-3 mb-0 text-xs text-slate-500">El token caduca a los 12 meses y solo se conserva mientras la pestaña permanece abierta.</p>
-          </details>
-        )}
-      </form>
+
+            <p className="mt-0 mb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">1 · Conexión con GitHub</p>
+            <label htmlFor="token" className="mb-1.5 block text-sm font-medium text-slate-800">
+              Token de GitHub
+            </label>
+            <input
+              id="token"
+              type="password"
+              autoComplete="off"
+              placeholder="github_pat_…"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
+            <details className="group mt-2 text-sm text-slate-600">
+              <summary className="cursor-pointer list-none text-xs font-medium text-blue-700 [&::-webkit-details-marker]:hidden">Cómo obtener el token</summary>
+              <ol className="mt-2 mb-0 list-decimal space-y-1 rounded-md bg-slate-50 py-3 pr-3 pl-8 text-xs leading-relaxed">
+                <li>
+                  Abra el{' '}
+                  <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700">
+                    formulario de GitHub
+                  </a>
+                  , que ya incluye la configuración necesaria.
+                </li>
+                <li>
+                  En <b className="font-medium">Repository access</b>, seleccione <b className="font-medium">Only select repositories</b> y marque{' '}
+                  <b className="font-medium">{REPO}</b>.
+                </li>
+                <li>
+                  Pulse <b className="font-medium">Generate token</b>, cópielo y péguelo arriba.
+                </li>
+              </ol>
+            </details>
+
+            <p className="mt-6 mb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">2 · Contraseña del panel</p>
+            <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="pw1" className="mb-1.5 block text-sm font-medium text-slate-800">
+                  Contraseña
+                </label>
+                <input id="pw1" type="password" autoComplete="new-password" className={inputCls} value={pw1} onChange={(e) => setPw1(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="pw2" className="mb-1.5 block text-sm font-medium text-slate-800">
+                  Repetir contraseña
+                </label>
+                <input id="pw2" type="password" autoComplete="new-password" className={inputCls} value={pw2} onChange={(e) => setPw2(e.target.value)} />
+              </div>
+            </div>
+            <p className="mt-1.5 mb-0 text-xs text-slate-500">
+              {pw1 && pw1.length < 10 ? 'Mínimo 10 caracteres.' : pw2 && pw1 !== pw2 ? 'Las contraseñas no coinciden.' : 'Mínimo 10 caracteres. Utilice una que no use en otros servicios.'}
+            </p>
+            {errorBox}
+            <div className="mt-6 flex gap-2">
+              {vault && (
+                <Btn
+                  onClick={() => {
+                    setSetup(false)
+                    setError('')
+                  }}
+                >
+                  Volver
+                </Btn>
+              )}
+              <div className="flex-1">
+                <Btn type="submit" variant="primary" full disabled={busy || !token.trim() || !pwOk}>
+                  {busy ? 'Guardando…' : 'Guardar y entrar'}
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </form>
+      )}
     </div>
   )
 }
@@ -478,7 +545,7 @@ function Editor({ gh, token, onLogout }: { gh: GitHub; token: string; onLogout: 
               <Icon name="external" className="h-3.5 w-3.5" />
             </a>
             <Btn variant="ghost" onClick={() => setPwOpen(true)}>
-              Contraseña
+              Cambiar contraseña
             </Btn>
             <Btn variant="ghost" onClick={onLogout}>
               Cerrar sesión
