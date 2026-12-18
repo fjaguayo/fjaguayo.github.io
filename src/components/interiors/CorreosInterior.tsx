@@ -4,6 +4,15 @@ import { assetUrl } from '../../data/buildings'
 import { EMAIL, FORMSPREE_ID, SUBJECT, SUBJECT_EN, gmailUrl, mailtoUrl } from '../../data/contacto'
 import ExitButton from './ExitButton'
 import { useLang } from '../../lib/i18n'
+import { useFonts } from '../../lib/useFonts'
+
+// Máquina de escribir para los rótulos y letra a mano para lo que escribe el visitante.
+const TYPE = "'Courier Prime', 'Courier New', monospace"
+const HAND = "'Caveat', 'Patrick Hand', cursive"
+const grain = (opacity: number, freq: number, rgb: string) => {
+  const [r, g, b] = rgb.split(' ')
+  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${opacity} 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
+}
 
 interface Props {
   onExit: () => void
@@ -11,10 +20,10 @@ interface Props {
 
 // Sellos para elegir: edificios de la propia ciudad.
 const STAMPS = [
-  { id: 'cine', color: '#ee4266' },
-  { id: 'aeropuerto', color: '#4d9de0' },
-  { id: 'universidad', color: '#3bceac' },
-  { id: 'parque', color: '#ffd23f' },
+  { id: 'cine', color: '#c2453f' },
+  { id: 'aeropuerto', color: '#3f6fa8' },
+  { id: 'universidad', color: '#4f8f74' },
+  { id: 'parque', color: '#d9a838' },
 ] as const
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -27,6 +36,7 @@ export default function CorreosInterior({ onExit }: Props) {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const { lang, en, t, buildingName } = useLang()
   const subject = en ? SUBJECT_EN : SUBJECT
+  useFonts('Courier+Prime:wght@400;700', 'Caveat:wght@500')
 
   const body = form.message ? `${form.message}\n\n— ${form.name}${form.email ? ` (${form.email})` : ''}` : ''
 
@@ -62,182 +72,221 @@ export default function CorreosInterior({ onExit }: Props) {
 
   const field =
     // 16 px en el móvil: con menos, el iPhone hace zoom al escribir
-    'w-full rounded-lg border-[3px] border-ink bg-white px-3 py-2 text-base text-ink outline-none placeholder:text-ink/40 focus-visible:border-sky sm:text-[15px]'
+    'w-full border-0 border-b border-[#3a2f22]/40 bg-transparent px-1 py-1.5 text-base text-[#1e2a4a] outline-none placeholder:text-[#3a2f22]/40 focus-visible:border-[#a3262a] sm:text-[17px]'
 
   return (
-    <div className="fixed inset-0 flex overflow-y-auto overscroll-contain px-4 pt-20 pb-4 compact:px-3 compact:pt-16 compact:pb-[calc(var(--safe-bottom)+16px)]">
-      <button
-        type="button"
-        aria-label={t('Cerrar Correos', 'Close the post office')}
-        tabIndex={-1}
-        onClick={onExit}
-        className="fixed inset-0 cursor-default border-0 bg-ink/60 backdrop-blur-sm"
-      />
+    <div className="fixed inset-0 flex overflow-y-auto overscroll-contain px-4 pt-20 pb-6 compact:px-3 compact:pt-16 compact:pb-[calc(var(--safe-bottom)+16px)]">
+      <PostOffice />
 
       <motion.section
         aria-label={t('Oficina de Correos: escríbele a Javier', 'Post office: write to Javier')}
-        initial={{ y: 40, rotate: -2, scale: 0.94, opacity: 0 }}
-        animate={{ y: 0, rotate: 0, scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+        initial={{ y: 40, rotate: -3, opacity: 0 }}
+        animate={{ y: 0, rotate: -0.6, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
         className="relative m-auto w-[min(980px,94vw)] compact:w-full compact:max-w-[980px]"
+        style={{ fontFamily: TYPE }}
       >
-        {/* la postal */}
+        {/* la postal, con el ribete de correo aéreo alrededor */}
         <form
           onSubmit={submit}
-          className="relative grid grid-cols-1 overflow-hidden rounded-2xl border-4 border-ink bg-cream shadow-[8px_8px_0_var(--color-ink)] sm:grid-cols-[1.25fr_1fr] compact:shadow-[5px_5px_0_var(--color-ink)]"
+          className="relative p-[10px] shadow-[0_2px_2px_rgba(0,0,0,.2),0_30px_60px_rgba(0,0,0,.5)]"
+          style={{ background: 'repeating-linear-gradient(135deg,#b3282d 0 16px,#f3ead6 16px 24px,#1f3f7a 24px 40px,#f3ead6 40px 48px)' }}
         >
-          {/* franja de correo aéreo */}
           <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-3"
-            style={{ background: 'repeating-linear-gradient(135deg,#ee4266 0 18px,#fff6e3 18px 30px,#4d9de0 30px 48px,#fff6e3 48px 60px)' }}
-          />
-
-          {/* lado izquierdo: el mensaje */}
-          <div className="flex flex-col gap-3 border-b-[3px] border-dashed border-ink/40 p-6 pt-8 sm:border-r-[3px] sm:border-b-0 compact:p-4 compact:pt-6">
-            <h2 className="m-0 font-display text-3xl uppercase leading-none tracking-wide text-ink compact:text-2xl">{t('¡Escríbeme!', 'Write to me!')}</h2>
-            <label className="sr-only" htmlFor="postal-mensaje">
-              {t('Mensaje', 'Message')}
-            </label>
-            <textarea
-              id="postal-mensaje"
-              required
-              rows={9}
-              value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-              placeholder={t('Hola Javier, te escribo porque…', "Hi Javier, I'm writing because…")}
-              className="w-full flex-1 resize-none rounded-lg border-0 bg-transparent px-1 text-[17px] max-sm:h-[160px] short:h-[160px] leading-[32px] text-ink outline-none placeholder:text-ink/40 focus-visible:bg-white/50"
-              // renglones de papel de carta
-              style={{ backgroundImage: 'repeating-linear-gradient(transparent 0 31px, #1b1b2f22 31px 32px)', backgroundAttachment: 'local' }}
-            />
-          </div>
-
-          {/* lado derecho: sello, remitente y destinatario */}
-          <div className="flex flex-col gap-4 p-6 pt-8 compact:gap-3 compact:p-4 compact:pt-4">
-            <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-2 text-sm font-bold text-ink">{t('Elige un sello', 'Pick a stamp')}</legend>
-              <div className="flex gap-2">
-                {STAMPS.map((s) => (
-                  <label key={s.id} className="cursor-pointer">
-                    <input
-                      type="radio"
-                      name="sello"
-                      value={s.id}
-                      checked={stamp === s.id}
-                      onChange={() => setStamp(s.id)}
-                      className="peer sr-only"
-                    />
-                    <span
-                      className="block h-16 w-14 rounded-sm border-[3px] border-dashed border-white p-1 transition-transform peer-checked:-translate-y-1 peer-checked:-rotate-3 peer-checked:shadow-[3px_3px_0_var(--color-ink)] peer-focus-visible:outline-3 peer-focus-visible:outline-sky"
-                      style={{ background: s.color, outline: stamp === s.id ? '3px solid #1b1b2f' : undefined }}
-                    >
-                      <img src={assetUrl(s.id)} alt={buildingName(s.id)} draggable={false} className="h-full w-full object-contain" />
-                    </span>
-                  </label>
-                ))}
+            className="relative grid grid-cols-1 sm:grid-cols-[1.25fr_1fr]"
+            style={{ backgroundColor: '#f3ead6', backgroundImage: `${grain(0.2, 0.8, '0.35 0.28 0.18')}, radial-gradient(ellipse at 80% 10%, rgba(255,255,255,.4), transparent 50%), radial-gradient(ellipse at 10% 100%, rgba(150,110,60,.15), transparent 60%)` }}
+          >
+            {/* lado izquierdo: el mensaje, a mano */}
+            <div className="flex flex-col gap-3 border-b border-[#3a2f22]/30 p-7 sm:border-r sm:border-b-0 compact:p-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="m-0 text-[13px] font-bold tracking-[0.35em] text-[#a3262a] uppercase">{t('Tarjeta postal', 'Post card')}</h2>
+                <span className="text-[11px] tracking-[0.25em] text-[#3a2f22]/55 uppercase">Par avion</span>
               </div>
-            </fieldset>
-
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-bold text-ink" htmlFor="postal-nombre">
-                {t('De', 'From')}
+              <label className="sr-only" htmlFor="postal-mensaje">
+                {t('Mensaje', 'Message')}
               </label>
-              <input
-                id="postal-nombre"
+              <textarea
+                id="postal-mensaje"
                 required
-                autoComplete="name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder={t('Tu nombre', 'Your name')}
-                className={field}
-              />
-              <label className="sr-only" htmlFor="postal-email">
-                {t('Tu email', 'Your email')}
-              </label>
-              <input
-                id="postal-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder={t('Tu email, para que pueda responderte', 'Your email, so I can reply')}
-                className={field}
+                rows={9}
+                value={form.message}
+                onChange={(e) => setForm({ ...form, message: e.target.value })}
+                placeholder={t('Hola Javier, te escribo porque…', "Hi Javier, I'm writing because…")}
+                className="w-full flex-1 resize-none border-0 bg-transparent px-1 text-[24px] leading-[34px] text-[#1e2a4a] outline-none placeholder:text-[#3a2f22]/35 max-sm:h-[170px] short:h-[170px]"
+                // renglones de papel de carta
+                style={{ fontFamily: HAND, backgroundImage: 'repeating-linear-gradient(transparent 0 33px, rgba(58,47,34,.22) 33px 34px)', backgroundAttachment: 'local' }}
               />
             </div>
 
-            <div className="text-ink">
-              <p className="m-0 text-sm font-bold">{t('Para', 'To')}</p>
-              <p className="m-0 border-b-2 border-ink/30 py-1 font-display text-xl uppercase tracking-wide">Javier Aguayo</p>
-              <p className="m-0 border-b-2 border-ink/30 py-1 text-[15px] font-semibold">{t('Oficina de Correos, FJAH City', 'Post Office, FJAH City')}</p>
-            </div>
+            {/* lado derecho: sello, remitente y destinatario */}
+            <div className="relative flex flex-col gap-5 p-7 compact:gap-3 compact:p-4">
+              <fieldset className="m-0 border-0 p-0">
+                <legend className="mb-2 text-[11px] font-bold tracking-[0.25em] text-[#3a2f22]/70 uppercase">{t('Elige un sello', 'Pick a stamp')}</legend>
+                <div className="flex gap-3">
+                  {STAMPS.map((s) => (
+                    <label key={s.id} className="cursor-pointer">
+                      <input type="radio" name="sello" value={s.id} checked={stamp === s.id} onChange={() => setStamp(s.id)} className="peer sr-only" />
+                      <span
+                        className="block p-[5px] drop-shadow-[0_2px_2px_rgba(0,0,0,.3)] transition-transform peer-checked:-translate-y-1 peer-checked:-rotate-3 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#a3262a]"
+                        // borde dentado de sello: agujeros del color de la postal que solo asoman en el margen
+                        style={{
+                          background: 'radial-gradient(circle, #f3ead6 2.2px, transparent 2.7px) -1px -1px / 8px 8px, #fbf7ee',
+                          opacity: stamp === s.id ? 1 : 0.72,
+                        }}
+                      >
+                        <span className="block h-[60px] w-[50px] p-1" style={{ background: s.color }}>
+                          <img src={assetUrl(s.id)} alt={buildingName(s.id)} draggable={false} className="h-full w-full object-contain" />
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
 
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="mt-auto cursor-pointer rounded-xl border-4 border-ink bg-berry px-4 py-3 font-display text-xl uppercase tracking-wide text-white shadow-[4px_4px_0_var(--color-ink)] transition-transform outline-none hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_var(--color-ink)] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-sun disabled:opacity-70"
-            >
-              {status === 'sending' ? t('Enviando…', 'Sending…') : t('Enviar postal', 'Send postcard')}
-            </button>
-            {status === 'error' && (
-              <p role="alert" className="m-0 text-sm font-semibold text-berry">
-                {t('No se ha podido enviar. Prueba con uno de los botones de abajo.', "It couldn't be sent. Try one of the buttons below.")}
-              </p>
-            )}
-          </div>
+              {/* matasellos de la oficina, siempre visible */}
+              <Postmark className="pointer-events-none absolute top-[92px] right-4 h-20 w-36 -rotate-6 opacity-40 max-sm:hidden" />
 
-          {/* matasellos al enviar */}
-          <AnimatePresence>
-            {status === 'sent' && (
-              <motion.div
-                role="status"
-                className="absolute inset-0 z-10 flex items-center justify-center bg-cream/70"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold tracking-[0.25em] text-[#3a2f22]/70 uppercase" htmlFor="postal-nombre">
+                  {t('Remitente', 'From')}
+                </label>
+                <input
+                  id="postal-nombre"
+                  required
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder={t('Tu nombre', 'Your name')}
+                  className={field}
+                  style={{ fontFamily: HAND, fontSize: 22 }}
+                />
+                <label className="sr-only" htmlFor="postal-email">
+                  {t('Tu email', 'Your email')}
+                </label>
+                <input
+                  id="postal-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder={t('Tu email, para que pueda responderte', 'Your email, so I can reply')}
+                  className={field}
+                  style={{ fontFamily: HAND, fontSize: 22 }}
+                />
+              </div>
+
+              <div className="text-[#1e2a4a]">
+                <p className="m-0 text-[11px] font-bold tracking-[0.25em] text-[#3a2f22]/70 uppercase">{t('Destinatario', 'To')}</p>
+                <p className="m-0 border-b border-[#3a2f22]/40 py-1 text-xl font-bold tracking-wide">Javier Aguayo</p>
+                <p className="m-0 border-b border-[#3a2f22]/40 py-1 text-[15px]">{t('Oficina de Correos, FJAH City', 'Post Office, FJAH City')}</p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="mt-auto flex cursor-pointer items-center justify-center gap-2 rounded-[3px] border-0 bg-[#a3262a] px-4 py-3 text-[15px] font-bold tracking-[0.22em] text-[#f6ecd6] uppercase shadow-[0_3px_0_#5e1316,0_8px_16px_rgba(0,0,0,.25)] transition-transform outline-none hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-[#1e2a4a] disabled:opacity-70"
               >
-                <motion.div
-                  initial={{ scale: 2.4, rotate: -30, opacity: 0 }}
-                  animate={{ scale: 1, rotate: -12, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                  className="flex h-56 w-56 flex-col items-center justify-center rounded-full border-[10px] border-double border-berry text-center text-berry compact:h-44 compact:w-44"
-                >
-                  <span className="font-display text-5xl leading-none uppercase compact:text-4xl">{t('Enviado', 'Sent')}</span>
-                  <span className="mt-2 text-sm font-bold uppercase tracking-widest">FJAH City</span>
-                  <span className="text-sm font-bold">{new Date().toLocaleDateString(en ? 'en-GB' : 'es-ES')}</span>
+                {status === 'sending' ? t('Enviando…', 'Sending…') : t('Echar al buzón', 'Post it')}
+              </button>
+              {status === 'error' && (
+                <p role="alert" className="m-0 text-sm font-bold text-[#a3262a]">
+                  {t('No se ha podido enviar. Prueba con uno de los botones de abajo.', "It couldn't be sent. Try one of the buttons below.")}
+                </p>
+              )}
+            </div>
+
+            {/* matasellos al enviar */}
+            <AnimatePresence>
+              {status === 'sent' && (
+                <motion.div role="status" className="absolute inset-0 z-10 flex items-center justify-center bg-[#f3ead6]/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <motion.div
+                    initial={{ scale: 2.4, rotate: -30, opacity: 0 }}
+                    animate={{ scale: 1, rotate: -12, opacity: 0.9 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                    className="flex h-56 w-56 flex-col items-center justify-center rounded-full border-[6px] border-double border-[#a3262a] text-center text-[#a3262a] compact:h-44 compact:w-44"
+                  >
+                    <span className="text-4xl leading-none font-bold tracking-[0.15em] uppercase compact:text-3xl">{t('Enviado', 'Sent')}</span>
+                    <span className="mt-2 text-sm font-bold tracking-widest uppercase">FJAH City</span>
+                    <span className="text-sm font-bold">{new Date().toLocaleDateString(en ? 'en-GB' : 'es-ES')}</span>
+                  </motion.div>
                 </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              )}
+            </AnimatePresence>
+          </div>
         </form>
 
-        {/* atajos para escribir con tu propio correo */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 compact:mt-4 compact:gap-2">
-          <span className="text-sm font-semibold text-cream max-sm:w-full max-sm:text-center">{t('¿Prefieres tu correo?', 'Prefer your own email?')}</span>
-          <a
-            href={gmailUrl('', subject)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg border-[3px] border-ink bg-cream px-3 py-1.5 text-sm font-bold text-ink no-underline shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun"
-          >
+        {/* atajos para escribir con tu propio correo, como etiquetas de ventanilla */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 compact:mt-4 compact:gap-2">
+          <span className="text-[13px] font-bold tracking-[0.2em] text-[#f3ead6]/85 uppercase max-sm:w-full max-sm:text-center">{t('¿Prefieres tu correo?', 'Prefer your own email?')}</span>
+          <a href={gmailUrl('', subject)} target="_blank" rel="noopener noreferrer" className={tag}>
             {t('Escribir con Gmail', 'Write with Gmail')}
           </a>
-          <a
-            href={mailtoUrl('', subject)}
-            className="rounded-lg border-[3px] border-ink bg-cream px-3 py-1.5 text-sm font-bold text-ink no-underline shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun"
-          >
+          <a href={mailtoUrl('', subject)} className={tag}>
             {t('Abrir mi app de correo', 'Open my mail app')}
           </a>
-          <button
-            type="button"
-            onClick={copy}
-            className="cursor-pointer rounded-lg border-[3px] border-ink bg-cream px-3 py-1.5 text-sm font-bold text-ink shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun"
-          >
+          <button type="button" onClick={copy} className={`cursor-pointer ${tag}`}>
             <span aria-live="polite">{copied ? t('¡Copiada!', 'Copied!') : t('Copiar dirección', 'Copy address')}</span>
           </button>
         </div>
       </motion.section>
 
       <ExitButton onExit={onExit} />
+    </div>
+  )
+}
+
+const tag =
+  'rounded-[3px] border-0 bg-[#f3ead6] px-3.5 py-1.5 text-[13px] font-bold tracking-[0.12em] text-[#3a2f22] uppercase no-underline shadow-[0_2px_0_rgba(0,0,0,.35)] transition-transform hover:-translate-y-0.5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-[#f2d27a]'
+
+/** Matasellos de ondas con el círculo de la oficina. */
+function Postmark({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 200 110" className={className} aria-hidden="true" fill="none" stroke="#1e2a4a" strokeWidth="2.4">
+      <circle cx="55" cy="55" r="42" />
+      <circle cx="55" cy="55" r="34" strokeWidth="1.2" />
+      <text x="55" y="50" textAnchor="middle" fill="#1e2a4a" stroke="none" fontSize="11" fontWeight="700" letterSpacing="1.5" fontFamily={TYPE}>
+        FJAH CITY
+      </text>
+      <text x="55" y="66" textAnchor="middle" fill="#1e2a4a" stroke="none" fontSize="9" letterSpacing="1" fontFamily={TYPE}>
+        CORREOS
+      </text>
+      {[30, 45, 60, 75].map((y) => (
+        <path key={y} d={`M100 ${y} q 12 -7 24 0 t 24 0 t 24 0 t 24 0`} />
+      ))}
+    </svg>
+  )
+}
+
+/** La oficina de correos de fondo: pared de apartados de latón numerados y el mostrador de madera. */
+function PostOffice() {
+  const cols = 14
+  const rows = 8
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden" style={{ background: '#2a1d12' }}>
+      <div
+        className="absolute inset-x-[-2%] top-[-2%] bottom-[16%] grid gap-[6px] p-[6px]"
+        style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)`, background: 'linear-gradient(180deg,#3b2817,#2a1b0e)' }}
+      >
+        {Array.from({ length: cols * rows }, (_, i) => (
+          <div
+            key={i}
+            className="relative rounded-[2px] shadow-[inset_0_0_0_1px_rgba(60,40,10,.7),inset_0_1px_0_rgba(255,240,200,.5),0_2px_3px_rgba(0,0,0,.5)]"
+            style={{ background: 'linear-gradient(160deg,#d8bb76 0%,#a8853f 45%,#8a6a2c 60%,#c4a35d 100%)' }}
+          >
+            {/* ventanilla de cristal */}
+            <span className="absolute top-[14%] left-1/2 h-[34%] w-[56%] -translate-x-1/2 rounded-[2px] bg-[linear-gradient(160deg,#3c3a36,#15130f)] shadow-[inset_0_0_0_1px_rgba(60,40,10,.8)]" />
+            <span className="absolute bottom-[14%] left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#3a2a0c]/80" style={{ fontFamily: TYPE }}>
+              {100 + i}
+            </span>
+          </div>
+        ))}
+      </div>
+      {/* mostrador */}
+      <div className="absolute inset-x-0 bottom-0 h-[16%] border-t-[6px] border-[#1a0f07]" style={{ background: 'linear-gradient(180deg,#6b4428,#3a2313)' }} />
+      {/* luz y desenfoque: la pared se queda al fondo para que la postal mande */}
+      <div className="absolute inset-0 backdrop-blur-[3px]" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 60% at 50% 45%, rgba(20,12,6,.35), rgba(10,6,3,.82) 100%)' }} />
     </div>
   )
 }
