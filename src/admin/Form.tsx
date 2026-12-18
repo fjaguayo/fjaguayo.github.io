@@ -17,34 +17,36 @@ const isUrl = (v: string) => /^https?:\/\//.test(v)
 // Piezas de interfaz
 // ---------------------------------------------------------------------------
 
-const inputCls =
-  'w-full rounded-lg border-[3px] border-ink bg-white px-3 py-2 text-[15px] text-ink outline-none focus:border-sky focus:shadow-[0_0_0_3px_rgba(77,157,224,0.25)]'
+export const inputCls =
+  'block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15'
+
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 export function Btn({
   children,
   onClick,
-  tone = 'cream',
+  variant = 'secondary',
   small,
   disabled,
   title,
   type = 'button',
+  full,
 }: {
   children: ReactNode
   onClick?: () => void
-  tone?: 'cream' | 'sun' | 'berry' | 'mint' | 'sky' | 'ghost'
+  variant?: Variant
   small?: boolean
   disabled?: boolean
   title?: string
   type?: 'button' | 'submit'
+  full?: boolean
 }) {
-  const bg = {
-    cream: 'bg-cream',
-    sun: 'bg-sun',
-    berry: 'bg-berry text-white',
-    mint: 'bg-mint',
-    sky: 'bg-sky text-white',
-    ghost: 'bg-transparent shadow-none border-transparent hover:border-ink/20',
-  }[tone]
+  const look = {
+    primary: 'border-transparent bg-slate-900 text-white hover:bg-slate-700',
+    secondary: 'border-slate-300 bg-white text-slate-800 shadow-xs hover:bg-slate-50',
+    ghost: 'border-transparent bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+    danger: 'border-transparent bg-transparent text-slate-500 hover:bg-red-50 hover:text-red-700',
+  }[variant]
   return (
     <button
       type={type}
@@ -52,26 +54,46 @@ export function Btn({
       aria-label={title}
       disabled={disabled}
       onClick={onClick}
-      className={`${bg} inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border-[3px] border-ink font-bold text-ink shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
-        small ? 'px-2 py-1 text-xs' : 'px-4 py-2 text-sm'
-      } ${tone === 'ghost' ? '!shadow-none' : ''}`}
+      className={`${look} ${full ? 'w-full' : ''} inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 ${
+        small ? 'h-8 px-2.5 text-xs' : 'h-9 px-4 text-sm'
+      }`}
     >
       {children}
     </button>
   )
 }
 
+/** Iconos de trazo, 16 px. */
+export function Icon({ name, className = 'h-4 w-4' }: { name: 'up' | 'down' | 'trash' | 'plus' | 'chevron' | 'upload' | 'external' | 'check' | 'alert'; className?: string }) {
+  const d = {
+    up: 'M8 13V3m0 0L4 7m4-4 4 4',
+    down: 'M8 3v10m0 0 4-4m-4 4-4-4',
+    trash: 'M3 4.5h10M6.5 4.5V3h3v1.5m-5 0 .5 8.5h6l.5-8.5',
+    plus: 'M8 3v10M3 8h10',
+    chevron: 'm6 4 4 4-4 4',
+    upload: 'M8 11V3m0 0L5 6m3-3 3 3M3 11v2h10v-2',
+    external: 'M9 3h4v4m0-4L7 9m-1-5H3v9h9v-3',
+    check: 'm3.5 8.5 3 3 6-7',
+    alert: 'M8 5v4m0 2.5v.01M8 1.5 1 14h14L8 1.5Z',
+  }[name]
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d={d} />
+    </svg>
+  )
+}
+
 function Label({ field, htmlFor }: { field: Field; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1 block text-sm font-bold text-ink">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-slate-800">
       {field.label}
-      {field.optional && <span className="ml-1.5 font-normal text-ink/50">opcional</span>}
+      {field.optional && <span className="ml-1.5 text-xs font-normal text-slate-400">Opcional</span>}
     </label>
   )
 }
 
 function Hint({ text }: { text?: string }) {
-  return text ? <p className="mt-1 mb-0 text-xs text-ink/60">{text}</p> : null
+  return text ? <p className="mt-1.5 mb-0 text-xs leading-relaxed text-slate-500">{text}</p> : null
 }
 
 // ---------------------------------------------------------------------------
@@ -86,11 +108,16 @@ function setKey(obj: Obj, key: string, value: unknown, optional?: boolean): Obj 
   return next
 }
 
+/** Los campos sencillos van en rejilla de dos columnas; listas, imágenes y textos largos ocupan la fila entera. */
+const isWide = (f: Field) => f.type === 'list' || f.type === 'record' || f.type === 'group' || f.type === 'image' || (f.type === 'text' && f.long)
+
 export function Fields({ fields, value, onChange }: { fields: Field[]; value: Obj; onChange: (v: Obj) => void }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
       {fields.map((f) => (
-        <FieldView key={f.key} field={f} obj={value} onChange={onChange} />
+        <div key={f.key} className={isWide(f) ? 'md:col-span-2' : ''}>
+          <FieldView field={f} obj={value} onChange={onChange} />
+        </div>
       ))}
     </div>
   )
@@ -134,9 +161,29 @@ function FieldView({ field, obj, onChange }: { field: Field; obj: Obj; onChange:
         <div>
           <Label field={field} htmlFor={id} />
           <div className="flex items-center gap-2">
-            <input id={id} type="color" className="h-10 w-14 cursor-pointer rounded-lg border-[3px] border-ink bg-white p-0.5" value={(raw as string) || '#9a9a9a'} onChange={(e) => set(e.target.value)} />
-            <code className="text-sm text-ink/70">{(raw as string) || ''}</code>
+            <input
+              id={id}
+              type="color"
+              className="h-9 w-12 cursor-pointer rounded-md border border-slate-300 bg-white p-1"
+              value={(raw as string) || '#9a9a9a'}
+              onChange={(e) => set(e.target.value)}
+            />
+            <code className="font-mono text-xs text-slate-500">{(raw as string) || ''}</code>
           </div>
+        </div>
+      )
+    case 'select':
+      return (
+        <div>
+          <Label field={field} htmlFor={id} />
+          <select id={id} className={inputCls} value={(raw as string) ?? ''} onChange={(e) => set(e.target.value)}>
+            {field.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <Hint text={field.hint} />
         </div>
       )
     case 'image':
@@ -144,23 +191,24 @@ function FieldView({ field, obj, onChange }: { field: Field; obj: Obj; onChange:
     case 'country':
       return <CountryField field={field} obj={obj} onChange={onChange} />
     case 'list':
+      return <ListField field={field} items={(raw as Obj[]) ?? []} onChange={(items) => onChange({ ...obj, [field.key]: items })} />
+    case 'group':
       return (
-        <ListField
-          field={field}
-          items={(raw as Obj[]) ?? []}
-          onChange={(items) => onChange({ ...obj, [field.key]: items })}
-        />
+        <fieldset className="m-0 rounded-lg border border-slate-200 bg-slate-50/60 px-4 pt-3 pb-4">
+          <legend className="px-1 text-sm font-semibold text-slate-900">{field.label}</legend>
+          <Fields fields={field.fields} value={(raw as Obj) ?? {}} onChange={(v) => onChange({ ...obj, [field.key]: v })} />
+        </fieldset>
       )
     case 'record': {
       const rec = (raw as Record<string, Obj>) ?? {}
       return (
         <div>
-          <h3 className="mt-0 mb-2 text-base font-bold">{field.label}</h3>
-          <div className="flex flex-col gap-3">
+          <ListHeader label={field.label} count={Object.keys(rec).length} />
+          <div className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
             {Object.entries(rec).map(([k, item]) => (
-              <Card key={k} title={field.title(item, k)} defaultOpen>
+              <Row key={k} title={field.title(item, k)}>
                 <Fields fields={field.fields} value={item} onChange={(v) => onChange({ ...obj, [field.key]: { ...rec, [k]: v } })} />
-              </Card>
+              </Row>
             ))}
           </div>
         </div>
@@ -173,38 +221,39 @@ function FieldView({ field, obj, onChange }: { field: Field; obj: Obj; onChange:
 // Listas
 // ---------------------------------------------------------------------------
 
-function Card({
-  title,
-  children,
-  defaultOpen,
-  actions,
-  forceOpen,
-}: {
-  title: string
-  children: ReactNode
-  defaultOpen?: boolean
-  actions?: ReactNode
-  forceOpen?: boolean
-}) {
+function ListHeader({ label, count, hint }: { label: string; count: number; hint?: string }) {
+  return (
+    <div className="mb-2">
+      <h3 className="m-0 flex items-baseline gap-2 text-sm font-semibold text-slate-900">
+        {label}
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">{count}</span>
+      </h3>
+      <Hint text={hint} />
+    </div>
+  )
+}
+
+function Row({ title, children, defaultOpen, actions, forceOpen, index }: { title: string; children: ReactNode; defaultOpen?: boolean; actions?: ReactNode; forceOpen?: boolean; index?: number }) {
   const [open, setOpen] = useState(!!defaultOpen)
   useEffect(() => {
     if (forceOpen) setOpen(true)
   }, [forceOpen])
   return (
-    <div className="rounded-xl border-[3px] border-ink bg-white shadow-[3px_3px_0_var(--color-ink)]">
-      <div className="flex items-center gap-2 px-3 py-2">
+    <div className={open ? 'bg-white' : 'bg-white hover:bg-slate-50'}>
+      <div className="flex items-center gap-2 py-1.5 pr-2 pl-3">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-[15px] font-bold text-ink"
+          className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left text-sm text-slate-900"
         >
-          <span className={`inline-block w-3 text-xs transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
-          <span className="truncate">{title}</span>
+          <Icon name="chevron" className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+          {index !== undefined && <span className="w-5 shrink-0 text-xs tabular-nums text-slate-400">{index + 1}</span>}
+          <span className={`truncate ${open ? 'font-semibold' : 'font-medium'}`}>{title}</span>
         </button>
         {actions}
       </div>
-      {open && <div className="border-t-[3px] border-ink/10 px-4 pt-3 pb-4">{children}</div>}
+      {open && <div className="border-t border-slate-100 bg-slate-50/50 px-4 pt-4 pb-5 sm:pl-11">{children}</div>}
     </div>
   )
 }
@@ -220,7 +269,7 @@ function ListField({ field, items, onChange }: { field: Extract<Field, { type: '
   }
   const remove = (i: number) => {
     const name = field.title(items[i], i)
-    if (!window.confirm(`¿Quitar "${name}"?`)) return
+    if (!window.confirm(`¿Eliminar "${name}"?`)) return
     onChange(items.filter((_, k) => k !== i))
   }
   const add = () => {
@@ -230,44 +279,43 @@ function ListField({ field, items, onChange }: { field: Extract<Field, { type: '
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="m-0 text-base font-bold">
-          {field.label} <span className="font-normal text-ink/50">({items.length})</span>
-        </h3>
-      </div>
-      <Hint text={field.hint} />
-      <div className="flex flex-col gap-2.5">
-        {items.map((item, i) => (
-          <Card
-            // las claves por índice bastan: al mover, el contenido se vuelve a pintar con sus datos
-            key={i}
-            title={field.title(item, i)}
-            defaultOpen={field.open || justAdded === i}
-            forceOpen={justAdded === i}
-            actions={
-              !field.fixed && (
-                <div className="flex gap-1">
-                  <Btn small tone="ghost" title="Subir" onClick={() => move(i, -1)} disabled={i === 0}>
-                    ↑
-                  </Btn>
-                  <Btn small tone="ghost" title="Bajar" onClick={() => move(i, 1)} disabled={i === items.length - 1}>
-                    ↓
-                  </Btn>
-                  <Btn small tone="ghost" title="Quitar" onClick={() => remove(i)}>
-                    ✕
-                  </Btn>
-                </div>
-              )
-            }
-          >
-            <Fields fields={field.fields} value={item} onChange={(v) => onChange(items.map((it, k) => (k === i ? v : it)))} />
-          </Card>
-        ))}
-      </div>
+      <ListHeader label={field.label} count={items.length} hint={field.hint} />
+      {items.length > 0 && (
+        <div className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+          {items.map((item, i) => (
+            <Row
+              // las claves por índice bastan: al mover, el contenido se vuelve a pintar con sus datos
+              key={i}
+              index={field.fixed ? undefined : i}
+              title={field.title(item, i)}
+              defaultOpen={field.open || justAdded === i}
+              forceOpen={justAdded === i}
+              actions={
+                !field.fixed && (
+                  <div className="flex shrink-0 gap-0.5">
+                    <Btn small variant="ghost" title="Subir" onClick={() => move(i, -1)} disabled={i === 0}>
+                      <Icon name="up" />
+                    </Btn>
+                    <Btn small variant="ghost" title="Bajar" onClick={() => move(i, 1)} disabled={i === items.length - 1}>
+                      <Icon name="down" />
+                    </Btn>
+                    <Btn small variant="danger" title="Eliminar" onClick={() => remove(i)}>
+                      <Icon name="trash" />
+                    </Btn>
+                  </div>
+                )
+              }
+            >
+              <Fields fields={field.fields} value={item} onChange={(v) => onChange(items.map((it, k) => (k === i ? v : it)))} />
+            </Row>
+          ))}
+        </div>
+      )}
       {!field.fixed && (
-        <div className="mt-3">
-          <Btn small tone="mint" onClick={add}>
-            + Añadir
+        <div className="mt-2.5">
+          <Btn small onClick={add}>
+            <Icon name="plus" className="h-3.5 w-3.5" />
+            Añadir
           </Btn>
         </div>
       )}
@@ -302,7 +350,7 @@ function ImageField({ field, obj, onChange }: { field: Extract<Field, { type: 'i
       uploads.add(`public/${field.dir}/${name}`, prepared)
       onChange(setKey(obj, field.key, stored))
     } catch {
-      setError('No se ha podido abrir esa imagen. Prueba con un JPG o un PNG.')
+      setError('No se ha podido abrir la imagen. Utilice un archivo JPG o PNG.')
     } finally {
       setBusy(false)
     }
@@ -311,34 +359,33 @@ function ImageField({ field, obj, onChange }: { field: Extract<Field, { type: 'i
   return (
     <div>
       <Label field={field} />
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4 rounded-lg border border-slate-200 bg-white p-3">
         <div
-          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border-[3px] border-ink bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:16px_16px] ${
-            field.square ? 'h-20 w-20' : 'h-20 w-28'
-          }`}
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-100 ${field.square ? 'h-20 w-20' : 'h-20 w-32'}`}
         >
-          {src ? <img src={src} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-ink/40">Sin imagen</span>}
+          {src ? <img src={src} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-slate-400">Sin imagen</span>}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Btn small tone="sun" onClick={() => input.current?.click()} disabled={busy}>
-              {busy ? 'Preparando…' : value ? 'Cambiar imagen' : 'Subir imagen'}
+            <Btn small onClick={() => input.current?.click()} disabled={busy}>
+              <Icon name="upload" className="h-3.5 w-3.5" />
+              {busy ? 'Procesando…' : value ? 'Reemplazar' : 'Subir imagen'}
             </Btn>
             {value && field.optional && (
-              <Btn small tone="ghost" onClick={() => onChange(setKey(obj, field.key, '', true))}>
+              <Btn small variant="ghost" onClick={() => onChange(setKey(obj, field.key, '', true))}>
                 Quitar
               </Btn>
             )}
-            {pending && <span className="rounded bg-sun/40 px-1.5 py-0.5 text-xs font-bold">Nueva, sin publicar</span>}
+            {pending && <Badge tone="amber">Pendiente de publicar</Badge>}
           </div>
           <input
-            className={`${inputCls} !py-1 !text-xs text-ink/70`}
+            className={`${inputCls} !py-1.5 font-mono !text-xs text-slate-600`}
             value={value}
-            placeholder="o pega el enlace de una imagen (https://…)"
-            aria-label={`${field.label}: archivo o enlace`}
+            placeholder="Nombre del archivo o URL (https://…)"
+            aria-label={`${field.label}: archivo o URL`}
             onChange={(e) => onChange(setKey(obj, field.key, e.target.value.trim(), field.optional))}
           />
-          {error && <p className="m-0 text-xs font-bold text-berry">{error}</p>}
+          {error && <p className="m-0 text-xs font-medium text-red-700">{error}</p>}
           <Hint text={field.hint} />
         </div>
       </div>
@@ -355,6 +402,17 @@ function ImageField({ field, obj, onChange }: { field: Extract<Field, { type: 'i
       />
     </div>
   )
+}
+
+export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'amber' | 'green' | 'blue' | 'red' }) {
+  const look = {
+    slate: 'bg-slate-100 text-slate-700 ring-slate-200',
+    amber: 'bg-amber-50 text-amber-800 ring-amber-200',
+    green: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+    blue: 'bg-blue-50 text-blue-800 ring-blue-200',
+    red: 'bg-red-50 text-red-800 ring-red-200',
+  }[tone]
+  return <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${look}`}>{children}</span>
 }
 
 // ---------------------------------------------------------------------------
@@ -407,24 +465,17 @@ function CountryField({ field, obj, onChange }: { field: Field; obj: Obj; onChan
         onChange={(e) => {
           const c = list.find((x) => x.id === e.target.value)
           if (!c) return
-          onChange({
-            ...obj,
-            [field.key]: c.id,
-            name: obj.name || c.name,
-            nameEn: c.name,
-            lat: c.lat,
-            lon: c.lon,
-          })
+          onChange({ ...obj, [field.key]: c.id, name: obj.name || c.name, nameEn: c.name, lat: c.lat, lon: c.lon })
         }}
       >
-        <option value="">{list.length ? 'Elige un país…' : 'Cargando países…'}</option>
+        <option value="">{list.length ? 'Seleccione un país…' : 'Cargando países…'}</option>
         {list.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
           </option>
         ))}
       </select>
-      <Hint text="Los nombres de la lista están en inglés. Escribe abajo cómo quieres que salga en español." />
+      <Hint text="Los nombres de la lista están en inglés. El nombre en español se indica en el campo correspondiente." />
     </div>
   )
 }
