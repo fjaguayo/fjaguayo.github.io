@@ -1,14 +1,34 @@
 {
   "networks": [
-    { "name": "GitHub", "handle": "fjaguayo", "url": "https://github.com/fjaguayo", "logo": "github.webp" },
-    { "name": "Instagram", "handle": "@jaguayo27", "url": "https://www.instagram.com/jaguayo27/", "logo": "instagram.webp" },
+    {
+      "name": "GitHub",
+      "handle": "fjaguayo",
+      "url": "https://github.com/fjaguayo",
+      "logo": "github.webp"
+    },
+    {
+      "name": "Instagram",
+      "handle": "@jaguayo27",
+      "url": "https://www.instagram.com/jaguayo27/",
+      "logo": "instagram.webp"
+    },
     {
       "name": "LinkedIn",
       "handle": "Javier Aguayo",
-      "url": "https://www.linkedin.com/in/francisco-javier-aguayo-hern%C3%A1ndez-10a50b295/",
+      "url": "https://www.linkedin.com/in/fjaguayo",
       "logo": "linkedin.webp"
     },
-    { "name": "Steam", "handle": "jackks7", "url": "https://steamcommunity.com/id/jackks7/", "logo": "steam.webp" },
-    { "name": "Spotify", "handle": "glachimon127", "url": "https://open.spotify.com/user/glachimon127", "logo": "spotify.webp" }
+    {
+      "name": "Steam",
+      "handle": "jackks7",
+      "url": "https://steamcommunity.com/id/jackks7/",
+      "logo": "steam.webp"
+    },
+    {
+      "name": "Spotify",
+      "handle": "glachimon127",
+      "url": "https://open.spotify.com/user/glachimon127",
+      "logo": "spotify.webp"
+    }
   ]
 }
