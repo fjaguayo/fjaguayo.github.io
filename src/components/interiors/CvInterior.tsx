@@ -32,6 +32,8 @@ const FACTS = [
 // Máquina de escribir para el expediente y una sans sobria para las etiquetas.
 const TYPE = "'Courier Prime', 'Courier New', monospace"
 const LABEL = "'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"
+// el texto que se lee, en una sans clara: la máquina de escribir solo para el nombre
+const BODY = "'IBM Plex Sans', system-ui, sans-serif"
 
 const grain = (opacity: number, freq: number, rgb: string) => {
   const [r, g, b] = rgb.split(' ')
@@ -45,7 +47,7 @@ const focusRing = 'outline-none focus-visible:outline-2 focus-visible:outline-of
  * con el resumen y los botones; a la derecha, las hojas del CV para leerlo entero.
  */
 export default function CvInterior({ onExit }: Props) {
-  useFonts('Courier+Prime:wght@400;700', 'IBM+Plex+Sans+Condensed:wght@500;600')
+  useFonts('Courier+Prime:wght@700', 'IBM+Plex+Sans+Condensed:wght@500;600', 'IBM+Plex+Sans:wght@400;500')
   const { t, lang } = useLang()
   const pages = PAGES[lang]
 
@@ -60,7 +62,7 @@ export default function CvInterior({ onExit }: Props) {
           animate={{ x: 0, rotate: -1.2, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 22 }}
           className="relative self-start pt-7 max-md:pt-6"
-          style={{ fontFamily: TYPE }}
+          style={{ fontFamily: BODY }}
         >
           {/* pestaña de la carpeta */}
           <span
@@ -76,7 +78,7 @@ export default function CvInterior({ onExit }: Props) {
             {/* hoja de resumen sujeta con un clip */}
             <div className="relative rounded-[2px] bg-[#fbf8f1] px-5 pt-6 pb-5 shadow-[0_2px_6px_rgba(0,0,0,.18)]" style={{ backgroundImage: grain(0.08, 0.8, '0.3 0.3 0.3') }}>
               <PaperClip />
-              <h2 className="m-0 text-[26px] leading-tight font-bold tracking-tight">Javier Aguayo</h2>
+              <h2 className="m-0 text-[26px] leading-tight font-bold tracking-tight" style={{ fontFamily: TYPE }}>Javier Aguayo</h2>
               <p className="m-0 mt-0.5 text-[13px] tracking-wide text-[#2a2216]/60 uppercase">{t('Currículum · Resumen', 'Résumé · Summary')}</p>
               <dl className="m-0 mt-4 flex flex-col gap-3 border-t border-dashed border-[#2a2216]/30 pt-4">
                 {FACTS.map((f, i) => (
@@ -84,7 +86,7 @@ export default function CvInterior({ onExit }: Props) {
                     <dt className="text-[11px] font-semibold tracking-[0.2em] text-[#8a2f22] uppercase" style={{ fontFamily: LABEL }}>
                       {f[lang][0]}
                     </dt>
-                    <dd className="m-0 text-[15px] leading-snug">{f[lang][1]}</dd>
+                    <dd className="m-0 text-base leading-snug text-[#221b10]">{f[lang][1]}</dd>
                   </motion.div>
                 ))}
               </dl>

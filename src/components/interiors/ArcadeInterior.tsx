@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ARCADE_HIT, DND_URL, LABELS, LABELS_EN, PLACEMENTS, STAGE, arcadeUrl, type ArcadeObjectId, type ArcadePlacement } from '../../data/arcade'
 import ExitButton from './ExitButton'
 import { useLang } from '../../lib/i18n'
+import { useFonts } from '../../lib/useFonts'
+
+const NEON = "'Tilt Neon', system-ui, sans-serif"
 
 const MusicMenu = lazy(() => import('../arcade/MusicMenu'))
 const GamesMenu = lazy(() => import('../arcade/GamesMenu'))
@@ -49,6 +52,7 @@ function saveDraft(list: ArcadePlacement[]) {
 
 /** El Salón Recreativo: una sala con neones y tres objetos que se pueden tocar. */
 export default function ArcadeInterior({ onExit }: Props) {
+  useFonts('Tilt+Neon')
   const [placements, setPlacements] = useState(() => (editing ? loadDraft() : null) ?? PLACEMENTS)
   useEffect(() => {
     if (editing) saveDraft(placements)
@@ -86,36 +90,23 @@ export default function ArcadeInterior({ onExit }: Props) {
     <>
       <div
         inert={!!menu}
-        className="fixed inset-0 flex items-center justify-center px-4 pt-20 pb-4 compact:px-2 compact:pt-16 compact:pb-[calc(var(--safe-bottom)+8px)]"
+        className="fixed inset-0 flex flex-col items-center justify-center overflow-hidden px-4 pt-[calc(var(--safe-top)+14px)] pb-4 compact:px-2 compact:pt-16 compact:pb-[calc(var(--safe-bottom)+8px)]"
+        style={{ background: 'radial-gradient(ellipse 80% 70% at 50% 45%, #241743 0%, #120b22 60%, #07040f 100%)' }}
       >
-        <button
-          type="button"
-          aria-label={t('Cerrar el salón recreativo', 'Close the arcade')}
-          tabIndex={-1}
-          onClick={onExit}
-          className="absolute inset-0 cursor-default border-0 bg-ink/60 backdrop-blur-sm"
-        />
+        {/* reflejos de neón en la pared y líneas de pantalla CRT muy suaves */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 40% 30% at 15% 20%, rgba(255,60,200,.16), transparent 70%), radial-gradient(ellipse 40% 35% at 88% 70%, rgba(40,200,255,.13), transparent 70%)' }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] opacity-[.18] mix-blend-overlay" style={{ backgroundImage: 'repeating-linear-gradient(180deg, rgba(0,0,0,.9) 0 1px, transparent 1px 3px)' }} />
+
+        <NeonSign />
 
         <motion.section
           aria-label={t('Salón recreativo: música, juegos y DnD', 'Arcade: music, games and DnD')}
           initial={{ y: 40, scale: 0.94, opacity: 0 }}
           animate={{ y: 0, scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-          className="relative overflow-hidden rounded-2xl border-4 border-ink bg-[#140d26] shadow-[8px_8px_0_var(--color-ink)] compact:w-full! compact:shadow-[5px_5px_0_var(--color-ink)]"
-          style={{ width: `min(1500px, 96vw, calc((100dvh - 96px - 62px) * ${ratio}))` }}
+          className="relative mt-3 compact:w-full!"
+          style={{ width: `min(1500px, 96vw, calc((100dvh - 150px) * ${ratio}))` }}
         >
-          <header className="flex items-center justify-between gap-3 border-b-4 border-ink bg-ink px-5 py-3 compact:px-4 compact:py-2.5">
-            <h2
-              className="m-0 font-display text-2xl uppercase leading-none tracking-wide text-[#ff9be0] compact:text-xl"
-              style={{ textShadow: '0 0 10px rgba(255, 90, 200, 0.75)' }}
-            >
-              {t('Salón recreativo', 'Arcade')}
-            </h2>
-            <span className="text-right text-sm font-bold text-white/75 compact:text-xs">
-              <span className="compact:hidden">{t('Pulsa en algo para usarlo', 'Click something to use it')}</span>
-              <span className="hidden compact:inline">{t('Toca algo para usarlo', 'Tap something to use it')}</span>
-            </span>
-          </header>
 
           <div className="relative">
             <div ref={scroller} className="no-scrollbar compact:overflow-auto compact:overscroll-contain short:max-h-[calc(100dvh-122px)]">
@@ -124,7 +115,9 @@ export default function ArcadeInterior({ onExit }: Props) {
                 style={{
                   aspectRatio: `${STAGE.width} / ${STAGE.height}`,
                   ['--ratio' as string]: ratio,
-                  background: 'radial-gradient(ellipse 70% 60% at 50% 42%, #2a1d4f 0%, #140d26 70%)',
+                  // los bordes de la sala se funden con la oscuridad del local
+                  WebkitMaskImage: 'radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%)',
+                  maskImage: 'radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%)',
                 }}
               >
                 <img
@@ -155,7 +148,8 @@ export default function ArcadeInterior({ onExit }: Props) {
               {toast && (
                 <motion.p
                   role="status"
-                  className="absolute bottom-4 left-1/2 z-[20000] m-0 rounded-xl border-4 border-ink bg-cream px-4 py-2 text-center font-display text-lg uppercase leading-none tracking-wide text-ink shadow-[4px_4px_0_var(--color-ink)]"
+                  className="absolute bottom-4 left-1/2 z-[20000] m-0 rounded-md border-2 border-[#ff5ec8] bg-[#0d0818]/90 px-4 py-2 text-center text-lg leading-none tracking-wide text-[#ffd9f3] shadow-[0_0_14px_rgba(255,94,200,.6),inset_0_0_10px_rgba(255,94,200,.3)]"
+                  style={{ fontFamily: NEON }}
                   initial={{ opacity: 0, y: 12, x: '-50%' }}
                   animate={{ opacity: 1, y: 0, x: '-50%' }}
                   exit={{ opacity: 0, y: 6, x: '-50%' }}
@@ -178,6 +172,27 @@ export default function ArcadeInterior({ onExit }: Props) {
         )}
       </AnimatePresence>
     </>
+  )
+}
+
+/** Letrero de neón del local: rosa, con un parpadeo de vez en cuando, y la pista debajo en azul. */
+function NeonSign() {
+  const { t } = useLang()
+  return (
+    <header className="relative z-[2] text-center" style={{ fontFamily: NEON }}>
+      <motion.h2
+        className="m-0 text-5xl leading-none tracking-[0.08em] text-[#ffe3f6] uppercase compact:text-3xl"
+        style={{ textShadow: '0 0 4px #fff, 0 0 12px #ff5ec8, 0 0 26px #ff2fb6, 0 0 48px #ff2fb6' }}
+        animate={{ opacity: [1, 1, 0.55, 1, 0.8, 1, 1] }}
+        transition={{ duration: 5, times: [0, 0.82, 0.84, 0.86, 0.88, 0.9, 1], repeat: Infinity }}
+      >
+        {t('Salón recreativo', 'Arcade')}
+      </motion.h2>
+      <p className="m-0 mt-2 text-base tracking-[0.2em] text-[#bff6ff] uppercase compact:text-xs" style={{ textShadow: '0 0 8px rgba(94,231,255,.8)' }}>
+        <span className="compact:hidden">{t('Pulsa en algo para usarlo', 'Click something to use it')}</span>
+        <span className="hidden compact:inline">{t('Toca algo para usarlo', 'Tap something to use it')}</span>
+      </p>
+    </header>
   )
 }
 
@@ -238,8 +253,8 @@ function ObjectSprite({ p, onOpen }: { p: ArcadePlacement & { id: ArcadeObjectId
       <AnimatePresence>
         {active && (
           <motion.span
-            className="absolute bottom-[2%] left-1/2 whitespace-nowrap rounded-xl border-4 border-ink bg-white px-[0.7em] pt-[0.35em] pb-[0.2em] font-display uppercase leading-none tracking-wide text-ink shadow-[4px_4px_0_var(--color-ink)]"
-            style={{ x: '-50%', fontSize: 'clamp(14px, 1.5cqw, 24px)' }}
+            className="absolute bottom-[2%] left-1/2 whitespace-nowrap rounded-md border-2 border-[#5ee7ff] bg-[#0b0716]/85 px-[0.8em] pt-[0.3em] pb-[0.35em] leading-none tracking-wide text-[#e6fbff] uppercase shadow-[0_0_16px_rgba(94,231,255,.55),inset_0_0_10px_rgba(94,231,255,.25)] [text-shadow:0_0_8px_rgba(94,231,255,.9)]"
+            style={{ x: '-50%', fontSize: 'clamp(14px, 1.45cqw, 23px)', fontFamily: NEON }}
             initial={{ opacity: 0, y: 6, scale: 0.7 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.85, transition: { duration: 0.1 } }}

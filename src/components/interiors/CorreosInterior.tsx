@@ -9,6 +9,8 @@ import { useFonts } from '../../lib/useFonts'
 // Máquina de escribir para los rótulos y letra a mano para lo que escribe el visitante.
 const TYPE = "'Courier Prime', 'Courier New', monospace"
 const HAND = "'Caveat', 'Patrick Hand', cursive"
+// rótulos y botones en una sans estrecha y clara; la máquina de escribir solo en el matasellos
+const SANS = "'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"
 const grain = (opacity: number, freq: number, rgb: string) => {
   const [r, g, b] = rgb.split(' ')
   return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${opacity} 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
@@ -36,7 +38,7 @@ export default function CorreosInterior({ onExit }: Props) {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const { lang, en, t, buildingName } = useLang()
   const subject = en ? SUBJECT_EN : SUBJECT
-  useFonts('Courier+Prime:wght@400;700', 'Caveat:wght@500')
+  useFonts('Courier+Prime:wght@400;700', 'Caveat:wght@500', 'IBM+Plex+Sans+Condensed:wght@500;600;700')
 
   const body = form.message ? `${form.message}\n\n— ${form.name}${form.email ? ` (${form.email})` : ''}` : ''
 
@@ -84,7 +86,7 @@ export default function CorreosInterior({ onExit }: Props) {
         animate={{ y: 0, rotate: -0.6, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
         className="relative m-auto w-[min(980px,94vw)] compact:w-full compact:max-w-[980px]"
-        style={{ fontFamily: TYPE }}
+        style={{ fontFamily: SANS }}
       >
         {/* la postal, con el ribete de correo aéreo alrededor */}
         <form
@@ -178,8 +180,8 @@ export default function CorreosInterior({ onExit }: Props) {
 
               <div className="text-[#1e2a4a]">
                 <p className="m-0 text-[11px] font-bold tracking-[0.25em] text-[#3a2f22]/70 uppercase">{t('Destinatario', 'To')}</p>
-                <p className="m-0 border-b border-[#3a2f22]/40 py-1 text-xl font-bold tracking-wide">Javier Aguayo</p>
-                <p className="m-0 border-b border-[#3a2f22]/40 py-1 text-[15px]">{t('Oficina de Correos, FJAH City', 'Post Office, FJAH City')}</p>
+                <p className="m-0 border-b border-[#3a2f22]/40 py-1 text-[22px] font-semibold tracking-wide">Javier Aguayo</p>
+                <p className="m-0 border-b border-[#3a2f22]/40 py-1 text-base">{t('Oficina de Correos, FJAH City', 'Post Office, FJAH City')}</p>
               </div>
 
               <button
