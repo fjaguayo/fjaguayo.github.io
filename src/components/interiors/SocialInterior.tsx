@@ -1,25 +1,17 @@
 import { motion } from 'framer-motion'
 import ExitButton from './ExitButton'
 import { useLang } from '../../lib/i18n'
+import REDES from '../../content/redes.json'
 
 interface Props {
   onExit: () => void
 }
 
-const NETWORKS = [
-  { name: 'GitHub', handle: 'fjaguayo', url: 'https://github.com/fjaguayo', logo: 'github' },
-  { name: 'Instagram', handle: '@jaguayo27', url: 'https://www.instagram.com/jaguayo27/', logo: 'instagram' },
-  {
-    name: 'LinkedIn',
-    handle: 'Javier Aguayo',
-    url: 'https://www.linkedin.com/in/francisco-javier-aguayo-hern%C3%A1ndez-10a50b295/',
-    logo: 'linkedin',
-  },
-  { name: 'Steam', handle: 'jackks7', url: 'https://steamcommunity.com/id/jackks7/', logo: 'steam' },
-  { name: 'Spotify', handle: 'glachimon127', url: 'https://open.spotify.com/user/glachimon127', logo: 'spotify' },
-]
+// Las redes se editan desde /admin (src/content/redes.json). El logo es un archivo de public/social/.
+const NETWORKS = REDES.networks
 
-const logoUrl = (name: string) => `${import.meta.env.BASE_URL}social/${name}.webp`
+const logoUrl = (file: string) =>
+  /^https?:\/\//.test(file) ? file : `${import.meta.env.BASE_URL}social/${/\.\w+$/.test(file) ? file : `${file}.webp`}`
 
 /** El Centro Cívico abre un tablón con las redes sociales de Javier. */
 export default function SocialInterior({ onExit }: Props) {

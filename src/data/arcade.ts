@@ -1,4 +1,5 @@
 import HIT from './arcadeHit.json'
+import DATA from '../content/arcade.json'
 
 /**
  * Salón Recreativo (Arcade): la sala, los objetos que se pueden tocar y lo que hay dentro de cada uno.
@@ -53,7 +54,7 @@ export const arcadeUrl = (file: string) => `${import.meta.env.BASE_URL}arcade/${
 // ---------------------------------------------------------------------------
 
 /** Tu página de DnD. Mientras esté vacío, la mesa avisa de que llegará pronto. */
-export const DND_URL = 'https://carnedetitanes.github.io/'
+export const DND_URL = DATA.dndUrl
 
 // ---------------------------------------------------------------------------
 // Tocadiscos: mis grupos favoritos y sus canciones
@@ -85,78 +86,8 @@ export interface Album {
   tracks: Track[]
 }
 
-/** Enlace a una canción de Spotify a partir de su id (lo que va tras /track/ en el enlace de compartir). */
-const tr = (id: string) => `https://open.spotify.com/track/${id}`
-/** Carátula de Spotify (640 px) a partir del final del enlace de la imagen. */
-const sp = (hash: string) => `https://i.scdn.co/image/ab67616d0000b273${hash}`
-
-export const ALBUMS: Album[] = [
-  {
-    id: 'the-neighbourhood',
-    photo: 'arcade/grupos/the-neighbourhood.webp',
-    title: 'The Neighbourhood',
-    cover: sp('c91ed3bc3c8d484f532fab2f'),
-    color: '#8a8f99',
-    tracks: [
-      { title: 'A Little Death', spotify: tr('0pxPNTroZcxXA0w6IDgMQJ'), cover: sp('354be6d543058b65075b9d16') },
-      { title: 'Sweater Weather', spotify: tr('0cQVqPuHQP4KEwc7ZUQmj6'), cover: sp('c91ed3bc3c8d484f532fab2f') },
-      { title: 'Reflections', spotify: tr('2xql0pid3EUwW38AsywxhV'), cover: sp('9b6ac98a52f62d5cb473da40') },
-      { title: 'Leaving Tonight', spotify: tr('6C0T7QMpmeDoDkke32Ctqb'), cover: sp('7177fb5667cdafd34b871257') },
-      { title: 'Afraid', spotify: tr('7brQHA2CgQpcMBiOlfiXYb'), cover: sp('8265a736a1eb838ad5a0b921') },
-      { title: 'Let It Go', spotify: tr('6cWpj6c5pNZYEk5KYjNBji'), cover: sp('8265a736a1eb838ad5a0b921') },
-      { title: 'Alleyways', spotify: tr('4V37tyDu9CtqYshvrgLke4'), cover: sp('8265a736a1eb838ad5a0b921') },
-    ],
-  },
-  {
-    id: 'arctic-monkeys',
-    photo: 'arcade/grupos/arctic-monkeys.webp',
-    title: 'Arctic Monkeys',
-    cover: sp('4ae1c4c5c45aabe565499163'),
-    color: '#c9c9c9',
-    tracks: [
-      { title: '505', spotify: tr('0BxE4FqsDD1Ot4YuBXwAPp'), cover: sp('b1f8da74f225fa1225cdface') },
-      { title: 'I Wanna Be Yours', spotify: tr('5XeFesFbtLpXzIVDNQP22n'), cover: sp('4ae1c4c5c45aabe565499163') },
-      { title: 'Knee Socks', spotify: tr('2LGdO5MtFdyphi2EihANZG'), cover: sp('4ae1c4c5c45aabe565499163') },
-      { title: 'R U Mine?', spotify: tr('2AT8iROs4FQueDv2c8q2KE'), cover: sp('4ae1c4c5c45aabe565499163') },
-      { title: 'Do I Wanna Know?', spotify: tr('5FVd6KXrgO9B3JPmC8OPst'), cover: sp('4ae1c4c5c45aabe565499163') },
-      { title: "Why'd You Only Call Me When You're High?", spotify: tr('086myS9r57YsLbJpU0TgK9'), cover: sp('4ae1c4c5c45aabe565499163') },
-      { title: 'No. 1 Party Anthem', spotify: tr('5TTGoX70AFrTvuEtqHK37S'), cover: sp('4ae1c4c5c45aabe565499163') },
-    ],
-  },
-  {
-    id: 'cigarettes-after-sex',
-    photo: 'arcade/grupos/cigarettes-after-sex.webp',
-    title: 'Cigarettes After Sex',
-    cover: sp('12b69bf576f5e80291f75161'),
-    color: '#9a9a9a',
-    tracks: [
-      { title: 'K.', spotify: tr('1FWsomP9StpCcXNWmJk8Cl'), cover: sp('12b69bf576f5e80291f75161') },
-      { title: 'Sunsetz', spotify: tr('0SpkyS1Q4MD8GaVcP5YjT4'), cover: sp('12b69bf576f5e80291f75161') },
-      { title: 'Apocalypse', spotify: tr('0yc6Gst2xkRu0eMLeRMGCX') },
-      { title: 'Sweet', spotify: tr('6ilc4vQcwMPlvAHFfsTGng') },
-      { title: 'Sesame Syrup', spotify: tr('53k1gKFpKrDbktUzrB80f0') },
-      { title: 'Cry', spotify: tr('3p4hRhMcb6ch8OLtATMaLw') },
-    ],
-  },
-
-  {
-    id: 'imagine-dragons',
-    photo: 'arcade/grupos/imagine-dragons.webp',
-    title: 'Imagine Dragons',
-    cover: sp('5675e83f707f1d7271e5cf8a'),
-    color: '#4d9de0',
-    tracks: [
-      { title: 'Bones', spotify: tr('0HqZX76SFLDz2aW8aiqi7G') },
-      { title: 'Demons', spotify: tr('5qaEfEh1AtSdrdrByCP7qR') },
-      { title: 'Believer', spotify: tr('0pqnGHJpmpxLKifKRmU6WP'), cover: sp('5675e83f707f1d7271e5cf8a') },
-      { title: 'Walking the Wire', spotify: tr('1y3bE5i57eUm3hfLAc7h08') },
-      { title: 'Dull Knives', spotify: tr('3vThV17aiX6dGokusu6j8N') },
-      { title: 'Natural', spotify: tr('2FY7b99s15jUprqC0M5NCT') },
-      { title: 'Roots', spotify: tr('4GITtbZtRCQXhWLMXrWXHt') },
-      { title: 'Wrecked', spotify: tr('2d1MywHy6FwKdzxFuSJnwl') },
-    ],
-  },
-]
+// Grupos y canciones: se editan desde /admin (src/content/arcade.json).
+export const ALBUMS: Album[] = DATA.albums
 
 export const trackUrl = (album: Album, track: Track) =>
   track.spotify ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.artist ?? album.title} ${track.title}`)}`
@@ -178,19 +109,7 @@ export interface Game {
 }
 
 // En el mismo orden que mi lista de "Juegos que me gustan". Las carátulas son cuadradas, en public/arcade/juegos/.
-export const GAMES: Game[] = [
-  { title: 'Ghost of Tsushima', steamId: 2215430, cover: 'arcade/juegos/ghost-of-tsushima.webp' },
-  { title: 'ARK: Survival Evolved', steamId: 346110, cover: 'arcade/juegos/ark.webp' },
-  { title: 'Slime Rancher', steamId: 433340, cover: 'arcade/juegos/slime-rancher.webp' },
-  { title: 'Poppy Playtime: Chapter 3', steamId: 2555190, cover: 'arcade/juegos/poppy-playtime-3.webp' },
-  { title: 'For Honor', steamId: 304390, cover: 'arcade/juegos/for-honor.webp' },
-  { title: 'Marvel Rivals', steamId: 2767030, cover: 'arcade/juegos/marvel-rivals.webp' },
-  { title: 'Barony', steamId: 371970, cover: 'arcade/juegos/barony.webp' },
-  { title: "Baldur's Gate 3", steamId: 1086940, cover: 'arcade/juegos/baldurs-gate-3.webp' },
-  { title: 'Grounded', steamId: 962130, cover: 'arcade/juegos/grounded.webp' },
-  { title: 'Subnautica', steamId: 264710, cover: 'arcade/juegos/subnautica.webp' },
-  { title: 'Minecraft', url: 'https://www.minecraft.net/es-es', cover: 'arcade/juegos/minecraft.webp', note: 'Minecraft.net' },
-]
+export const GAMES: Game[] = DATA.games
 
 export const gameUrl = (g: Game) => g.url ?? `https://store.steampowered.com/app/${g.steamId}/`
 /** Carátula vertical de la biblioteca de Steam; si no existe, se prueba la cabecera horizontal. */
