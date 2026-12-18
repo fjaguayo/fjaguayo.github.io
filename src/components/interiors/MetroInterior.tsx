@@ -74,6 +74,7 @@ const LINES: { name: string; nameEn: string; color: string; path: string; statio
 /** Lo que encuentras en cada parada, en una frase. Las que aún no tienen interior dicen "Próximamente". */
 const BLURBS: Partial<Record<BuildingId, { es: string; en: string }>> = {
   universidad: { es: 'Mi formación, paso a paso', en: 'My education, step by step' },
+  taller: { es: 'Mis proyectos propios', en: 'My own projects' },
   centro_civico: { es: 'Mis redes sociales', en: 'My social networks' },
   oficina_correos: { es: 'Mándame una postal', en: 'Send me a postcard' },
   cartel_bienvenida: { es: 'Mi currículum', en: 'My résumé' },
