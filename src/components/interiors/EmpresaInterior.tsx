@@ -32,7 +32,7 @@ export default function EmpresaInterior({ onExit }: Props) {
     sectionsRef.current.forEach((el, i) => {
       if (el && el.getBoundingClientRect().top - top <= 140) current = i
     })
-    if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) current = PROJECTS.length - 1
+    if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) current = PROJECTS.length
     setActive(current)
   }, [])
 
@@ -57,22 +57,25 @@ export default function EmpresaInterior({ onExit }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 flex px-6 pt-20 pb-6 compact:px-3 compact:pt-16 compact:pb-[calc(var(--safe-bottom)+12px)]">
-      {/* la ciudad se queda detrás, oscurecida; un clic fuera del dossier vuelve */}
-      <button
-        type="button"
-        aria-label={t('Cerrar los proyectos', 'Close projects')}
-        tabIndex={-1}
-        onClick={onExit}
-        className="fixed inset-0 cursor-default border-0 bg-ink/60 backdrop-blur-sm"
-      />
+    <div className="fixed inset-0 flex flex-col items-center overflow-hidden bg-[#f6dfb0] px-6 pt-20 compact:bg-ink compact:px-3 compact:pt-16 compact:pb-[calc(var(--safe-bottom)+12px)]">
+      <OfficeRoom />
 
+      {/* la pantalla grande de la sala de reuniones */}
+      <motion.div
+        initial={{ y: 30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+        className="relative z-10 flex min-h-0 w-[min(1180px,80vw)] flex-1 flex-col items-center compact:w-full"
+      >
+      <div className="relative flex min-h-0 w-full max-h-[860px] flex-1 rounded-[26px] border-4 border-ink bg-ink p-3 shadow-[10px_10px_0_rgba(27,27,47,0.3)] compact:rounded-2xl compact:border-0 compact:p-0 compact:shadow-none">
+      {/* led de encendido */}
+      <span aria-hidden="true" className="absolute -bottom-[3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-mint shadow-[0_0_6px_var(--color-mint)] compact:hidden" />
       <motion.section
         aria-label={t('Proyectos de Javier Aguayo', "Javier Aguayo's projects")}
-        initial={{ y: 40, scale: 0.94, opacity: 0 }}
-        animate={{ y: 0, scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="relative m-auto flex h-full max-h-[900px] w-[min(1240px,94vw)] flex-col overflow-hidden rounded-2xl border-4 border-ink bg-cream shadow-[8px_8px_0_var(--color-ink)] compact:w-full compact:shadow-[5px_5px_0_var(--color-ink)]"
+        initial={{ opacity: 0, filter: 'brightness(2.2)' }}
+        animate={{ opacity: [0, 1, 0.8, 1], filter: 'brightness(1)' }}
+        transition={{ duration: 0.6, delay: 0.15, times: [0, 0.4, 0.6, 1], ease: 'easeOut' }}
+        className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[14px] bg-cream compact:rounded-2xl compact:border-4 compact:border-ink"
       >
         <header className="flex shrink-0 items-center gap-3 border-b-4 border-ink bg-ink px-5 py-3 text-cream compact:px-4 compact:py-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-[3px] border-cream bg-sky compact:h-8 compact:w-8">
@@ -86,7 +89,7 @@ export default function EmpresaInterior({ onExit }: Props) {
             <h2 className="m-0 font-display text-2xl uppercase leading-none tracking-wide compact:text-xl">
               {t('Proyectos', 'Projects')}
               <span className="ml-3 align-middle font-sans text-sm font-bold tracking-normal text-cream/50 normal-case">
-                {t(`${PROJECTS.length} en total`, `${PROJECTS.length} in total`)}
+                {t(`${PROJECTS.length} y subiendo`, `${PROJECTS.length} and counting`)}
               </span>
             </h2>
           </div>
@@ -112,6 +115,21 @@ export default function EmpresaInterior({ onExit }: Props) {
                 </button>
               </li>
             ))}
+            <li className="shrink-0">
+              <button
+                ref={(el) => {
+                  chipsRef.current[PROJECTS.length] = el
+                }}
+                type="button"
+                onClick={() => goTo(PROJECTS.length)}
+                aria-current={active === PROJECTS.length ? 'true' : undefined}
+                className={`cursor-pointer rounded-full border-[3px] border-dashed border-ink px-3 py-1 text-sm font-bold whitespace-nowrap text-ink outline-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-sky ${
+                  active === PROJECTS.length ? 'bg-sun' : 'bg-cream'
+                }`}
+              >
+                {t('Próximos', 'Coming next')}
+              </button>
+            </li>
           </ol>
         </nav>
 
@@ -147,6 +165,22 @@ export default function EmpresaInterior({ onExit }: Props) {
                   </li>
                 )
               })}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => goTo(PROJECTS.length)}
+                  aria-current={active === PROJECTS.length ? 'true' : undefined}
+                  className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border-[3px] border-dashed px-3 py-2 text-left text-ink transition-colors outline-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-sky ${
+                    active === PROJECTS.length ? 'border-ink bg-cream' : 'border-ink/30 bg-transparent hover:bg-cream/70'
+                  }`}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-[3px] border-dashed border-ink bg-white font-display text-xl leading-none">+</span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-bold leading-tight">{t('Próximos proyectos', 'Coming next')}</span>
+                    <span className="block text-xs font-semibold text-ink/55">{t('En el horno', 'In the oven')}</span>
+                  </span>
+                </button>
+              </li>
             </ol>
           </nav>
 
@@ -162,13 +196,23 @@ export default function EmpresaInterior({ onExit }: Props) {
                   }}
                 />
               ))}
-              <p className="m-0 pb-2 text-center text-sm font-semibold text-ink/50">
-                {t('Más proyectos en camino.', 'More projects on the way.')}
-              </p>
+              <ComingSoonCard
+                index={PROJECTS.length}
+                ref={(el) => {
+                  sectionsRef.current[PROJECTS.length] = el
+                }}
+              />
             </div>
           </div>
         </div>
       </motion.section>
+      </div>
+      {/* pie de la pantalla */}
+      <div aria-hidden="true" className="h-7 w-24 shrink-0 border-x-4 border-ink bg-[#3a3a55] compact:hidden" />
+      <div aria-hidden="true" className="h-3 w-56 shrink-0 rounded-t-lg border-4 border-b-0 border-ink bg-[#3a3a55] compact:hidden" />
+      </motion.div>
+      {/* la mesa de reuniones */}
+      <div aria-hidden="true" className="relative z-10 h-16 w-full shrink-0 compact:hidden" />
 
       <ExitButton onExit={onExit} />
     </div>
@@ -213,11 +257,13 @@ function ProjectSection({ project: p, index, ref }: { project: Project; index: n
       <div className="flex flex-col gap-5 px-6 py-5 compact:gap-4 compact:px-4 compact:py-4">
         {/* papel, fechas y estado */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-bold text-ink">
-          <span>{pick(p, 'role')}</span>
-          <span aria-hidden="true" className="text-ink/30">
-            ·
-          </span>
-          <span className="text-ink/60">{pick(p, 'period')}</span>
+          {p.role && <span>{pick(p, 'role')}</span>}
+          {p.role && p.period && (
+            <span aria-hidden="true" className="text-ink/30">
+              ·
+            </span>
+          )}
+          {p.period && <span className="text-ink/60">{pick(p, 'period')}</span>}
           <span className="rounded-full border-[3px] border-ink bg-cream px-2.5 py-0.5 text-xs uppercase tracking-wide">{pick(p, 'status')}</span>
         </div>
 
@@ -265,6 +311,32 @@ function ProjectSection({ project: p, index, ref }: { project: Project; index: n
             </div>
           )}
         </div>
+      </div>
+    </motion.article>
+  )
+}
+
+function ComingSoonCard({ index, ref }: { index: number; ref: (el: HTMLElement | null) => void }) {
+  const { t } = useLang()
+  return (
+    <motion.article
+      ref={ref}
+      aria-labelledby="proyecto-proximos"
+      initial={{ y: 24, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 26, delay: Math.min(index, 3) * 0.07 + 0.1 }}
+      className="flex items-center gap-5 rounded-2xl border-4 border-dashed border-ink/50 bg-[repeating-linear-gradient(135deg,transparent_0_18px,rgba(255,210,63,0.18)_18px_36px)] px-6 py-7 compact:gap-3 compact:px-4 compact:py-5"
+    >
+      <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-4 border-dashed border-ink bg-white font-display text-4xl leading-none text-ink/70 compact:h-12 compact:w-12 compact:text-3xl">
+        +
+      </span>
+      <div className="min-w-0">
+        <h3 id="proyecto-proximos" tabIndex={-1} className="m-0 font-display text-2xl uppercase leading-none tracking-wide text-ink/80 outline-none compact:text-xl">
+          {t('Próximos proyectos', 'Coming next')}
+        </h3>
+        <p className="m-0 mt-2 text-[15px] font-semibold leading-snug text-ink/60 compact:text-sm">
+          {t('Hay más en el horno. Esta sala se irá llenando.', "There's more in the oven. This room will keep filling up.")}
+        </p>
       </div>
     </motion.article>
   )
@@ -320,67 +392,102 @@ function Icon({ name }: { name: ProjectIcon }) {
           <path d="M8 18l10-7 8 4 14-9" />
         </svg>
       )
-    case 'team':
+    case 'shield':
       return (
         <svg {...common}>
-          <circle cx="24" cy="15" r="6" fill="var(--color-sun)" />
-          <circle cx="11" cy="20" r="4.5" fill="var(--color-sky)" />
-          <circle cx="37" cy="20" r="4.5" fill="var(--color-sky)" />
-          <path d="M14 40c0-6 4.5-11 10-11s10 5 10 11z" fill="var(--color-sun)" />
-          <path d="M3 38c0-5 3.5-9 8-9 1.6 0 3 .4 4.3 1.2M45 38c0-5-3.5-9-8-9-1.6 0-3 .4-4.3 1.2" />
+          <path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="var(--color-sky)" />
+          <path d="M16 24l6 6 11-12" strokeWidth={4.5} />
         </svg>
       )
-    case 'rescue':
+    case 'news':
       return (
         <svg {...common}>
-          <rect x="8" y="14" width="32" height="16" rx="3" fill="var(--color-sun)" />
-          <path d="M24 17v10M19 22h10" stroke="var(--color-berry)" />
-          <rect x="5" y="31" width="38" height="10" rx="5" fill="var(--color-cream)" />
-          <circle cx="12" cy="36" r="2" />
-          <circle cx="24" cy="36" r="2" />
-          <circle cx="36" cy="36" r="2" />
-          <path d="M32 14V7h6" />
-        </svg>
-      )
-    case 'turtlebot':
-      return (
-        <svg {...common}>
-          <ellipse cx="24" cy="36" rx="17" ry="6" fill="var(--color-mint)" />
-          <path d="M10 33V25M38 33V25M16 30V16M32 30V16" />
-          <ellipse cx="24" cy="24" rx="14" ry="4.5" fill="var(--color-cream)" />
-          <ellipse cx="24" cy="13" rx="10" ry="3.5" fill="var(--color-cream)" />
-          <circle cx="24" cy="8" r="2.5" fill="var(--color-berry)" />
-        </svg>
-      )
-    case 'vision':
-      return (
-        <svg {...common}>
-          <path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" stroke="var(--color-berry)" />
-          <path d="M9 24s6-10 15-10 15 10 15 10-6 10-15 10S9 24 9 24z" fill="var(--color-cream)" />
-          <circle cx="24" cy="24" r="5" fill="var(--color-sky)" />
-        </svg>
-      )
-    case 'scara':
-      return (
-        <svg {...common}>
-          <rect x="6" y="36" width="14" height="6" rx="1" fill="var(--color-sky)" />
-          <path d="M13 36V22" />
-          <path d="M13 18l14-6 12 8" strokeWidth={5} stroke="var(--color-ink)" />
-          <circle cx="13" cy="19" r="3.5" fill="var(--color-sun)" />
-          <circle cx="27" cy="12" r="3" fill="var(--color-sun)" />
-          <path d="M39 20v10" />
-          <ellipse cx="39" cy="36" rx="4" ry="5" fill="var(--color-cream)" />
-        </svg>
-      )
-    case 'city':
-      return (
-        <svg {...common}>
-          <path d="M4 42h40" />
-          <rect x="7" y="22" width="11" height="20" fill="var(--color-berry)" />
-          <rect x="18" y="10" width="13" height="32" fill="var(--color-sun)" />
-          <rect x="31" y="18" width="10" height="24" fill="var(--color-mint)" />
-          <path d="M22 16h5M22 22h5M22 28h5M11 28h3M11 34h3M34 24h4M34 30h4" strokeWidth={2.5} />
+          <rect x="5" y="8" width="28" height="32" rx="2" fill="var(--color-cream)" />
+          <path d="M10 15h18M10 21h18M10 27h11" strokeWidth={3} />
+          <circle cx="32" cy="30" r="8" fill="var(--color-mint)" />
+          <path d="M38 36l6 6" strokeWidth={4.5} />
         </svg>
       )
   }
+}
+
+/**
+ * La sala de reuniones de La Empresa, dibujada con formas planas y contorno grueso:
+ * pared con zócalo, dos ventanales con la ciudad, la mesa delante y algún detalle encima.
+ * Solo decora: en el móvil desaparece y queda la pantalla sola.
+ */
+function OfficeRoom() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 compact:hidden">
+      {/* zócalo de madera */}
+      <div className="absolute inset-x-0 bottom-0 h-[34%] border-t-4 border-ink bg-[#e2b872]">
+        <div className="absolute inset-x-0 top-0 h-3 border-b-4 border-ink bg-[#f0cd8a]" />
+        <div className="absolute inset-0 top-3 bg-[repeating-linear-gradient(90deg,transparent_0_118px,rgba(27,27,47,0.18)_118px_122px)]" />
+      </div>
+
+      <Window side="left" />
+      <Window side="right" />
+
+      {/* lámparas colgantes */}
+      {['30%', '70%'].map((x) => (
+        <div key={x} className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: x }}>
+          <div className="h-10 w-1 bg-ink" />
+          <div className="h-8 w-20 rounded-t-full border-4 border-ink bg-berry" />
+          <div className="h-3 w-10 rounded-b-full bg-sun/90 shadow-[0_8px_30px_12px_rgba(255,210,63,0.35)]" />
+        </div>
+      ))}
+
+      {/* la mesa */}
+      <div className="absolute inset-x-[-2%] bottom-0 z-20 h-[78px]">
+        <div className="absolute inset-x-0 top-0 h-5 rounded-t-[18px] border-4 border-ink bg-[#a8683f]" />
+        <div className="absolute inset-x-0 top-4 bottom-0 border-x-4 border-t-4 border-ink bg-[#7d4a2c]" />
+        {/* taza */}
+        <div className="absolute bottom-[56px] left-[9%] h-12 w-10 rounded-b-xl border-4 border-ink bg-cream">
+          <div className="absolute top-2 -right-4 h-6 w-4 rounded-r-full border-4 border-l-0 border-ink" />
+          <div className="absolute inset-x-1 top-1 h-2 rounded-full bg-[#6b3f22]" />
+        </div>
+        {/* planta */}
+        <div className="absolute bottom-[56px] left-[3%] flex flex-col items-center">
+          <div className="relative h-16 w-16">
+            <div className="absolute bottom-0 left-1 h-12 w-6 -rotate-[25deg] rounded-[50%] border-4 border-ink bg-mint" />
+            <div className="absolute bottom-1 left-5 h-16 w-6 rounded-[50%] border-4 border-ink bg-mint" />
+            <div className="absolute right-1 bottom-0 h-12 w-6 rotate-[25deg] rounded-[50%] border-4 border-ink bg-mint" />
+          </div>
+          <div className="-mt-1 h-10 w-14 rounded-b-xl border-4 border-ink bg-berry" />
+        </div>
+        {/* carpetas */}
+        <div className="absolute right-[5%] bottom-[56px] flex flex-col items-end">
+          <div className="h-4 w-28 -rotate-3 rounded border-4 border-ink bg-sky" />
+          <div className="h-4 w-32 rotate-2 rounded border-4 border-ink bg-sun" />
+          <div className="h-4 w-28 rounded border-4 border-ink bg-berry" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Window({ side }: { side: 'left' | 'right' }) {
+  return (
+    <div
+      className={`absolute top-[15%] h-[46%] w-[26%] overflow-hidden rounded-t-[22px] border-[6px] border-ink bg-[#9ad8f2] ${side === 'left' ? 'left-[2%]' : 'right-[2%]'}`}
+    >
+      {/* la ciudad al fondo */}
+      <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+        <circle cx={side === 'left' ? 40 : 160} cy="30" r="14" fill="#ffd23f" />
+        <path
+          d="M0 120V78h18V60h16v18h10V48h22v30h12V66h18v-22h20v34h12V58h16v20h14V70h18v50z"
+          fill="#4d9de0"
+          stroke="#1b1b2f"
+          strokeWidth="3"
+          transform={side === 'right' ? 'translate(200 0) scale(-1 1)' : undefined}
+        />
+        <path d="M0 120V96h200v24z" fill="#3bceac" stroke="#1b1b2f" strokeWidth="3" />
+      </svg>
+      {/* marco en cruz */}
+      <div className="absolute inset-y-0 left-1/2 w-[6px] -translate-x-1/2 bg-ink" />
+      <div className="absolute inset-x-0 top-[45%] h-[6px] bg-ink" />
+      {/* persiana medio bajada */}
+      <div className="absolute inset-x-0 top-0 h-[22%] border-b-[6px] border-ink bg-[repeating-linear-gradient(180deg,#fff6e3_0_9px,#e8d9bb_9px_12px)]" />
+    </div>
+  )
 }

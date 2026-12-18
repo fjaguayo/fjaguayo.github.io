@@ -29,7 +29,7 @@ colonia de hormigas.
 | Edificio | Qué hay dentro |
 |----------|----------------|
 | Universidad | Mi formación, del colegio a la universidad |
-| La Empresa | Mis proyectos, de ICB a los robots, con enlaces a cada uno |
+| La Empresa | Mis proyectos (ICB, NISGUARD y Contraste) en la sala de reuniones |
 | Cartel de bienvenida | Mi currículum, para leerlo o descargarlo en PDF |
 | Aeropuerto | Un globo 3D con los países que he visitado |
 | Gimnasio | Mi rutina y mi rango en Symmetry |
