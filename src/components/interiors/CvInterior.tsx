@@ -3,6 +3,7 @@ import ExitButton from './ExitButton'
 import { useLang } from '../../lib/i18n'
 import { useFonts } from '../../lib/useFonts'
 import { enterBuilding } from '../../lib/enterBuilding'
+import CV from '../../content/cv.json'
 
 interface Props {
   onExit: () => void
@@ -10,15 +11,11 @@ interface Props {
 
 const BASE = import.meta.env.BASE_URL
 // Un CV por idioma: el español por defecto y el inglés cuando la web está en inglés.
-const CV_URL = {
-  es: `${BASE}cv/CV_FJAH.pdf`,
-  en: `${BASE}cv/CV_FJAH_EN.pdf`,
-} as const
+// Se cambia desde /admin (src/content/cv.json); `version` evita que el navegador enseñe el CV antiguo.
+const file = (name: string) => `${BASE}cv/${name}?v=${CV.version}`
+const CV_URL = { es: file(CV.es.pdf), en: file(CV.en.pdf) } as const
 // Las páginas del PDF como imágenes: se ven igual en todos los navegadores, también en los que no muestran PDF.
-const PAGES = {
-  es: [1, 2, 3].map((n) => `${BASE}cv/pagina_${n}.webp`),
-  en: [1, 2, 3].map((n) => `${BASE}cv/pagina_${n}_en.webp`),
-} as const
+const PAGES = { es: CV.es.pages.map(file), en: CV.en.pages.map(file) } as const
 
 // Resumen rápido, sacado del propio CV, para quien no va a leerlo entero.
 const FACTS = [

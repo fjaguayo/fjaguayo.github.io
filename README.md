@@ -54,11 +54,25 @@ rectángulo de la imagen.
 
 ```
 src/          la web: componentes, interiores de cada edificio y datos (src/data)
+src/content/  lo que se edita desde el panel /admin (JSON)
+src/admin/    el panel /admin
+admin/        página de entrada del panel
 public/       imágenes ya procesadas, el CV en PDF y lo que se sirve tal cual
 Imagenes/     ilustraciones originales
 scripts/      procesado de las imágenes (Python + OpenCV)
 docs/         especificaciones del proyecto
 ```
+
+## Panel para editar
+
+En [fjaguayo.github.io/admin](https://fjaguayo.github.io/admin/) hay un panel para cambiar el CV,
+el contacto, las redes, la formación, los viajes, el cine, el arcade y las mascotas sin tocar
+código. Se entra con una llave de GitHub (un token que solo puede escribir en este repo; el
+propio panel explica cómo crearla). Al publicar, el panel hace un commit en `main` y la web se
+vuelve a publicar sola en un par de minutos.
+
+Los textos y listas que edita viven en `src/content/*.json`. Para que algo nuevo se pueda editar
+desde el panel, se mueve a uno de esos JSON y se describe en `src/admin/sections.ts`.
 
 ## Probarla en local
 

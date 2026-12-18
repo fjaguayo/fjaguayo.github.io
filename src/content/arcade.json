@@ -1,0 +1,228 @@
+{
+  "dndUrl": "https://carnedetitanes.github.io/",
+  "albums": [
+    {
+      "id": "the-neighbourhood",
+      "photo": "arcade/grupos/the-neighbourhood.webp",
+      "title": "The Neighbourhood",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273c91ed3bc3c8d484f532fab2f",
+      "color": "#8a8f99",
+      "tracks": [
+        {
+          "title": "A Little Death",
+          "spotify": "https://open.spotify.com/track/0pxPNTroZcxXA0w6IDgMQJ",
+          "cover": "https://i.scdn.co/image/ab67616d0000b273354be6d543058b65075b9d16"
+        },
+        {
+          "title": "Sweater Weather",
+          "spotify": "https://open.spotify.com/track/0cQVqPuHQP4KEwc7ZUQmj6",
+          "cover": "https://i.scdn.co/image/ab67616d0000b273c91ed3bc3c8d484f532fab2f"
+        },
+        {
+          "title": "Reflections",
+          "spotify": "https://open.spotify.com/track/2xql0pid3EUwW38AsywxhV",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2739b6ac98a52f62d5cb473da40"
+        },
+        {
+          "title": "Leaving Tonight",
+          "spotify": "https://open.spotify.com/track/6C0T7QMpmeDoDkke32Ctqb",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2737177fb5667cdafd34b871257"
+        },
+        {
+          "title": "Afraid",
+          "spotify": "https://open.spotify.com/track/7brQHA2CgQpcMBiOlfiXYb",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2738265a736a1eb838ad5a0b921"
+        },
+        {
+          "title": "Let It Go",
+          "spotify": "https://open.spotify.com/track/6cWpj6c5pNZYEk5KYjNBji",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2738265a736a1eb838ad5a0b921"
+        },
+        {
+          "title": "Alleyways",
+          "spotify": "https://open.spotify.com/track/4V37tyDu9CtqYshvrgLke4",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2738265a736a1eb838ad5a0b921"
+        }
+      ]
+    },
+    {
+      "id": "arctic-monkeys",
+      "photo": "arcade/grupos/arctic-monkeys.webp",
+      "title": "Arctic Monkeys",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163",
+      "color": "#c9c9c9",
+      "tracks": [
+        {
+          "title": "505",
+          "spotify": "https://open.spotify.com/track/0BxE4FqsDD1Ot4YuBXwAPp",
+          "cover": "https://i.scdn.co/image/ab67616d0000b273b1f8da74f225fa1225cdface"
+        },
+        {
+          "title": "I Wanna Be Yours",
+          "spotify": "https://open.spotify.com/track/5XeFesFbtLpXzIVDNQP22n",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163"
+        },
+        {
+          "title": "Knee Socks",
+          "spotify": "https://open.spotify.com/track/2LGdO5MtFdyphi2EihANZG",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163"
+        },
+        {
+          "title": "R U Mine?",
+          "spotify": "https://open.spotify.com/track/2AT8iROs4FQueDv2c8q2KE",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163"
+        },
+        {
+          "title": "Do I Wanna Know?",
+          "spotify": "https://open.spotify.com/track/5FVd6KXrgO9B3JPmC8OPst",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163"
+        },
+        {
+          "title": "Why'd You Only Call Me When You're High?",
+          "spotify": "https://open.spotify.com/track/086myS9r57YsLbJpU0TgK9",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163"
+        },
+        {
+          "title": "No. 1 Party Anthem",
+          "spotify": "https://open.spotify.com/track/5TTGoX70AFrTvuEtqHK37S",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2734ae1c4c5c45aabe565499163"
+        }
+      ]
+    },
+    {
+      "id": "cigarettes-after-sex",
+      "photo": "arcade/grupos/cigarettes-after-sex.webp",
+      "title": "Cigarettes After Sex",
+      "cover": "https://i.scdn.co/image/ab67616d0000b27312b69bf576f5e80291f75161",
+      "color": "#9a9a9a",
+      "tracks": [
+        {
+          "title": "K.",
+          "spotify": "https://open.spotify.com/track/1FWsomP9StpCcXNWmJk8Cl",
+          "cover": "https://i.scdn.co/image/ab67616d0000b27312b69bf576f5e80291f75161"
+        },
+        {
+          "title": "Sunsetz",
+          "spotify": "https://open.spotify.com/track/0SpkyS1Q4MD8GaVcP5YjT4",
+          "cover": "https://i.scdn.co/image/ab67616d0000b27312b69bf576f5e80291f75161"
+        },
+        {
+          "title": "Apocalypse",
+          "spotify": "https://open.spotify.com/track/0yc6Gst2xkRu0eMLeRMGCX"
+        },
+        {
+          "title": "Sweet",
+          "spotify": "https://open.spotify.com/track/6ilc4vQcwMPlvAHFfsTGng"
+        },
+        {
+          "title": "Sesame Syrup",
+          "spotify": "https://open.spotify.com/track/53k1gKFpKrDbktUzrB80f0"
+        },
+        {
+          "title": "Cry",
+          "spotify": "https://open.spotify.com/track/3p4hRhMcb6ch8OLtATMaLw"
+        }
+      ]
+    },
+    {
+      "id": "imagine-dragons",
+      "photo": "arcade/grupos/imagine-dragons.webp",
+      "title": "Imagine Dragons",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2735675e83f707f1d7271e5cf8a",
+      "color": "#4d9de0",
+      "tracks": [
+        {
+          "title": "Bones",
+          "spotify": "https://open.spotify.com/track/0HqZX76SFLDz2aW8aiqi7G"
+        },
+        {
+          "title": "Demons",
+          "spotify": "https://open.spotify.com/track/5qaEfEh1AtSdrdrByCP7qR"
+        },
+        {
+          "title": "Believer",
+          "spotify": "https://open.spotify.com/track/0pqnGHJpmpxLKifKRmU6WP",
+          "cover": "https://i.scdn.co/image/ab67616d0000b2735675e83f707f1d7271e5cf8a"
+        },
+        {
+          "title": "Walking the Wire",
+          "spotify": "https://open.spotify.com/track/1y3bE5i57eUm3hfLAc7h08"
+        },
+        {
+          "title": "Dull Knives",
+          "spotify": "https://open.spotify.com/track/3vThV17aiX6dGokusu6j8N"
+        },
+        {
+          "title": "Natural",
+          "spotify": "https://open.spotify.com/track/2FY7b99s15jUprqC0M5NCT"
+        },
+        {
+          "title": "Roots",
+          "spotify": "https://open.spotify.com/track/4GITtbZtRCQXhWLMXrWXHt"
+        },
+        {
+          "title": "Wrecked",
+          "spotify": "https://open.spotify.com/track/2d1MywHy6FwKdzxFuSJnwl"
+        }
+      ]
+    }
+  ],
+  "games": [
+    {
+      "title": "Ghost of Tsushima",
+      "steamId": 2215430,
+      "cover": "arcade/juegos/ghost-of-tsushima.webp"
+    },
+    {
+      "title": "ARK: Survival Evolved",
+      "steamId": 346110,
+      "cover": "arcade/juegos/ark.webp"
+    },
+    {
+      "title": "Slime Rancher",
+      "steamId": 433340,
+      "cover": "arcade/juegos/slime-rancher.webp"
+    },
+    {
+      "title": "Poppy Playtime: Chapter 3",
+      "steamId": 2555190,
+      "cover": "arcade/juegos/poppy-playtime-3.webp"
+    },
+    {
+      "title": "For Honor",
+      "steamId": 304390,
+      "cover": "arcade/juegos/for-honor.webp"
+    },
+    {
+      "title": "Marvel Rivals",
+      "steamId": 2767030,
+      "cover": "arcade/juegos/marvel-rivals.webp"
+    },
+    {
+      "title": "Barony",
+      "steamId": 371970,
+      "cover": "arcade/juegos/barony.webp"
+    },
+    {
+      "title": "Baldur's Gate 3",
+      "steamId": 1086940,
+      "cover": "arcade/juegos/baldurs-gate-3.webp"
+    },
+    {
+      "title": "Grounded",
+      "steamId": 962130,
+      "cover": "arcade/juegos/grounded.webp"
+    },
+    {
+      "title": "Subnautica",
+      "steamId": 264710,
+      "cover": "arcade/juegos/subnautica.webp"
+    },
+    {
+      "title": "Minecraft",
+      "url": "https://www.minecraft.net/es-es",
+      "cover": "arcade/juegos/minecraft.webp",
+      "note": "Minecraft.net"
+    }
+  ]
+}

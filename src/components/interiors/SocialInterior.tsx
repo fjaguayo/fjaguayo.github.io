@@ -3,40 +3,29 @@ import ExitButton from './ExitButton'
 import { useLang } from '../../lib/i18n'
 import { useFonts } from '../../lib/useFonts'
 import { enterBuilding } from '../../lib/enterBuilding'
+import REDES from '../../content/redes.json'
 
 interface Props {
   onExit: () => void
 }
 
-interface Network {
-  name: string
-  handle: string
-  url: string
-  logo: string
-  /** Planta del directorio. */
-  floor: string
-  es: string
-  en: string
+// Las redes se editan desde /admin (src/content/redes.json). El logo es un archivo de public/social/.
+// En el directorio van primero las profesionales; cada una ocupa una planta.
+const ORDER = ['LinkedIn', 'GitHub', 'Instagram', 'Steam', 'Spotify']
+const rank = (name: string) => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length)
+const NETWORKS = [...REDES.networks].sort((a, b) => rank(a.name) - rank(b.name)).map((n, i) => ({ ...n, floor: String(i + 1) }))
+
+// Para qué sirve cada red, en el directorio. Una red nueva desde /admin sale sin esta línea.
+const ABOUT: Record<string, { es: string; en: string }> = {
+  LinkedIn: { es: 'Trayectoria y trabajo', en: 'Career and work' },
+  GitHub: { es: 'Código y proyectos', en: 'Code and projects' },
+  Instagram: { es: 'Fotos y día a día', en: 'Photos and everyday life' },
+  Steam: { es: 'A qué estoy jugando', en: "What I'm playing" },
+  Spotify: { es: 'Lo que suena ahora', en: "What's playing now" },
 }
 
-// El directorio del vestíbulo: una planta por red, primero las profesionales.
-const NETWORKS: Network[] = [
-  {
-    name: 'LinkedIn',
-    handle: 'Javier Aguayo',
-    url: 'https://www.linkedin.com/in/francisco-javier-aguayo-hern%C3%A1ndez-10a50b295/',
-    logo: 'linkedin',
-    floor: '1',
-    es: 'Trayectoria y trabajo',
-    en: 'Career and work',
-  },
-  { name: 'GitHub', handle: 'fjaguayo', url: 'https://github.com/fjaguayo', logo: 'github', floor: '2', es: 'Código y proyectos', en: 'Code and projects' },
-  { name: 'Instagram', handle: '@jaguayo27', url: 'https://www.instagram.com/jaguayo27/', logo: 'instagram', floor: '3', es: 'Fotos y día a día', en: 'Photos and everyday life' },
-  { name: 'Steam', handle: 'jackks7', url: 'https://steamcommunity.com/id/jackks7/', logo: 'steam', floor: '4', es: 'A qué estoy jugando', en: "What I'm playing" },
-  { name: 'Spotify', handle: 'glachimon127', url: 'https://open.spotify.com/user/glachimon127', logo: 'spotify', floor: '5', es: 'Lo que suena ahora', en: "What's playing now" },
-]
-
-const logoUrl = (name: string) => `${import.meta.env.BASE_URL}social/${name}.webp`
+const logoUrl = (file: string) =>
+  /^https?:\/\//.test(file) ? file : `${import.meta.env.BASE_URL}social/${/\.\w+$/.test(file) ? file : `${file}.webp`}`
 
 // Letras de plástico blanco del tablero de fieltro y rótulos grabados en latón.
 const BOARD = "'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"
@@ -111,7 +100,7 @@ export default function SocialInterior({ onExit }: Props) {
                     href={n.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${n.name}: ${n.handle}, ${n[lang]} ${newTab}`}
+                    aria-label={`${n.name}: ${n.handle}${ABOUT[n.name] ? `, ${ABOUT[n.name][lang]}` : ''} ${newTab}`}
                     className="group flex items-center gap-5 rounded-[3px] px-2 py-3 text-[#efeee9] no-underline outline-none transition-colors hover:bg-white/[0.04] focus-visible:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-solid focus-visible:outline-[#e6c36f] compact:gap-3 compact:py-2"
                   >
                     <span className="w-10 shrink-0 text-center text-[30px] leading-none font-semibold text-white/80 tabular-nums transition-colors group-hover:text-[#f3d27c] compact:w-7 compact:text-2xl">
@@ -129,7 +118,7 @@ export default function SocialInterior({ onExit }: Props) {
                       </span>
                       {/* línea de puntos, como en los directorios de siempre */}
                       <span aria-hidden="true" className="mb-1 min-w-6 flex-1 border-b-2 border-dotted border-white/25 max-sm:hidden" />
-                      <span className="truncate text-base tracking-[0.06em] text-white/55 uppercase max-sm:hidden">{n[lang]}</span>
+                      <span className="truncate text-base tracking-[0.06em] text-white/55 uppercase max-sm:hidden">{ABOUT[n.name]?.[lang]}</span>
                     </span>
                     <span className="flex w-44 shrink-0 items-center justify-end gap-2 text-lg tracking-[0.04em] text-white/80 max-sm:hidden">
                       {n.handle}

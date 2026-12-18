@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "es": { "pdf": "CV_FJAH.pdf", "pages": ["pagina_1.webp", "pagina_2.webp", "pagina_3.webp"] },
+  "en": { "pdf": "CV_FJAH_EN.pdf", "pages": ["pagina_1_en.webp", "pagina_2_en.webp", "pagina_3_en.webp"] }
+}
