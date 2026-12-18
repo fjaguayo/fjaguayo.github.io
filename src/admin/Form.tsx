@@ -109,7 +109,7 @@ function setKey(obj: Obj, key: string, value: unknown, optional?: boolean): Obj 
 }
 
 /** Los campos sencillos van en rejilla de dos columnas; listas, imágenes y textos largos ocupan la fila entera. */
-const isWide = (f: Field) => f.type === 'list' || f.type === 'record' || f.type === 'group' || f.type === 'image' || (f.type === 'text' && f.long)
+const isWide = (f: Field) => f.type === 'lines' || f.type === 'list' || f.type === 'record' || f.type === 'group' || f.type === 'image' || (f.type === 'text' && f.long)
 
 export function Fields({ fields, value, onChange }: { fields: Field[]; value: Obj; onChange: (v: Obj) => void }) {
   return (
@@ -172,6 +172,14 @@ function FieldView({ field, obj, onChange }: { field: Field; obj: Obj; onChange:
           </div>
         </div>
       )
+    case 'lines':
+      return (
+        <div>
+          <Label field={field} htmlFor={id} />
+          <LinesInput id={id} rows={field.rows ?? 4} value={(raw as string[]) ?? []} onChange={(v) => set(v.length ? v : field.optional ? undefined : [])} />
+          <Hint text={field.hint} />
+        </div>
+      )
     case 'select':
       return (
         <div>
@@ -215,6 +223,28 @@ function FieldView({ field, obj, onChange }: { field: Field; obj: Obj; onChange:
       )
     }
   }
+}
+
+/** Textarea con un elemento por línea. Guarda el texto tal cual mientras se escribe y lo divide al cambiar. */
+function LinesInput({ id, rows, value, onChange }: { id: string; rows: number; value: string[]; onChange: (v: string[]) => void }) {
+  const [text, setText] = useState(value.join('\n'))
+  const joined = value.join('\n')
+  // si el valor cambia desde fuera (descartar, mover), se vuelve a pintar
+  useEffect(() => {
+    setText((t) => (t.split('\n').map((l) => l.trim()).filter(Boolean).join('\n') === joined ? t : joined))
+  }, [joined])
+  return (
+    <textarea
+      id={id}
+      rows={rows}
+      className={inputCls}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        onChange(e.target.value.split('\n').map((l) => l.trim()).filter(Boolean))
+      }}
+    />
+  )
 }
 
 // ---------------------------------------------------------------------------

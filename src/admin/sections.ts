@@ -18,6 +18,8 @@ export type Field =
   | (Base & { type: 'text'; long?: boolean; placeholder?: string })
   | (Base & { type: 'number'; step?: number })
   | (Base & { type: 'color' })
+  /** Lista de textos: uno por línea. */
+  | (Base & { type: 'lines'; rows?: number })
   | (Base & { type: 'select'; options: { value: string; label: string }[] })
   | (Base & {
       type: 'image'
@@ -184,6 +186,73 @@ export const SECTIONS: Section[] = [
               { type: 'text', key: 'imdbId', label: 'Identificador de IMDb', placeholder: 'tt0903747' },
               { type: 'image', key: 'poster', label: 'Carátula', optional: true, dir: 'cine', store: 'name', maxWidth: 360, nameFrom: 'imdbId' },
               { type: 'text', key: 'tag', label: 'Etiqueta', optional: true, hint: 'Texto breve junto al año, por ejemplo el estudio.' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'proyectos',
+    file: 'proyectos',
+    title: 'Proyectos',
+    where: 'El Taller',
+    intro: 'Proyectos propios mostrados en El Taller, en orden. La ilustración se elige entre las disponibles.',
+    fields: [
+      {
+        type: 'list',
+        key: 'projects',
+        label: 'Proyectos',
+        title: (p) => str(p.name) || 'Proyecto nuevo',
+        newItem: () => ({
+          id: `proyecto-${Date.now().toString(36)}`,
+          name: '',
+          short: '',
+          tagline: '',
+          year: String(new Date().getFullYear()),
+          license: 'MIT',
+          language: '',
+          accent: '#4d9de0',
+          visual: 'nisguard',
+          summary: '',
+          features: [],
+          stack: [],
+          github: 'https://github.com/fjaguayo/',
+        }),
+        fields: [
+          { type: 'text', key: 'name', label: 'Nombre' },
+          { type: 'text', key: 'github', label: 'Repositorio en GitHub' },
+          { type: 'text', key: 'short', label: 'Descripción corta (español)', hint: 'Una línea para la pestaña.' },
+          { type: 'text', key: 'shortEn', label: 'Descripción corta (inglés)', optional: true },
+          { type: 'text', key: 'tagline', label: 'Lema (español)', long: true },
+          { type: 'text', key: 'taglineEn', label: 'Lema (inglés)', long: true, optional: true },
+          { type: 'text', key: 'summary', label: 'Resumen (español)', long: true },
+          { type: 'text', key: 'summaryEn', label: 'Resumen (inglés)', long: true, optional: true },
+          { type: 'lines', key: 'features', label: 'Características (español)', hint: 'Una por línea.' },
+          { type: 'lines', key: 'featuresEn', label: 'Características (inglés)', optional: true, hint: 'Una por línea, en el mismo orden.' },
+          { type: 'lines', key: 'stack', label: 'Tecnologías (español)', rows: 3, hint: 'Una por línea.' },
+          { type: 'lines', key: 'stackEn', label: 'Tecnologías (inglés)', rows: 3, optional: true },
+          { type: 'text', key: 'year', label: 'Año' },
+          { type: 'text', key: 'language', label: 'Lenguaje principal' },
+          { type: 'text', key: 'license', label: 'Licencia' },
+          {
+            type: 'select',
+            key: 'accent',
+            label: 'Color de acento',
+            options: [
+              { value: '#4d9de0', label: 'Azul' },
+              { value: '#3bceac', label: 'Verde menta' },
+              { value: '#ee4266', label: 'Rojo' },
+              { value: '#ffd23f', label: 'Amarillo' },
+            ],
+          },
+          {
+            type: 'select',
+            key: 'visual',
+            label: 'Ilustración',
+            options: [
+              { value: 'nisguard', label: 'Plano de seguridad (NISGUARD)' },
+              { value: 'contraste', label: 'Noticia con verificación (Contraste)' },
             ],
           },
         ],
