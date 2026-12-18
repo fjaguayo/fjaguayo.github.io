@@ -13,9 +13,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
 
 // Tipografías del taller: letra de plantilla para los rótulos y máquina de escribir para las fichas.
 // Solo se piden al entrar en el edificio.
-const FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=IBM+Plex+Mono:wght@400;600&display=swap'
+const FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap'
 const STENCIL = "'Saira Stencil One', 'Luckiest Guy', system-ui, sans-serif"
 const MONO = "'IBM Plex Mono', ui-monospace, monospace"
+const SANS = "'Barlow', system-ui, sans-serif"
+const COND = "'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif"
 
 const INK = '#1b1b2f'
 const PAPER = '#f3ead6'
@@ -85,7 +87,7 @@ export default function TallerInterior({ onExit }: Props) {
             transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.15 }}
             className="rounded-xl border-4 border-ink bg-[linear-gradient(180deg,#3a3f47,#2a2e35)] p-3 shadow-[6px_6px_0_rgba(0,0,0,0.45)]"
           >
-            <p className="m-0 mb-2.5 px-1 text-center text-[11px] tracking-[0.25em] text-[#c9ced3]/60 uppercase" style={{ fontFamily: MONO }}>
+            <p className="m-0 mb-2.5 px-1 text-center text-[13px] font-semibold tracking-[0.25em] text-[#c9ced3]/75 uppercase" style={{ fontFamily: COND }}>
               {t('Proyectos', 'Projects')}
             </p>
             <div role="tablist" aria-label={t('Proyectos del taller', 'Workshop projects')} aria-orientation="vertical" className="flex flex-col gap-2.5 max-lg:grid max-lg:grid-cols-2 compact:gap-2">
@@ -154,7 +156,7 @@ function Sign() {
         <h2 className="m-0 text-[46px] leading-none tracking-[0.06em] text-[#23262c] compact:text-[34px]" style={{ fontFamily: STENCIL }}>
           {t('El Taller', 'The Workshop')}
         </h2>
-        <p className="m-0 mt-1.5 text-xs font-semibold tracking-[0.3em] text-[#23262c]/70 uppercase" style={{ fontFamily: MONO }}>
+        <p className="m-0 mt-1.5 text-sm font-semibold tracking-[0.25em] text-[#23262c]/80 uppercase" style={{ fontFamily: COND }}>
           {t('Donde se fabrican mis proyectos', 'Where my projects get built')}
         </p>
       </div>
@@ -225,7 +227,7 @@ function Drawer({ project: p, index, on, ref, onSelect, onKeyDown }: DrawerProps
           <span className="text-[11px] text-ink/50" style={{ fontFamily: MONO }}>
             {num(index)}
           </span>
-          <span className="truncate text-[15px] leading-none tracking-wide text-ink" style={{ fontFamily: STENCIL }}>
+          <span className="truncate text-[17px] leading-none tracking-wide text-ink" style={{ fontFamily: STENCIL }}>
             {p.name}
           </span>
         </span>
@@ -253,8 +255,8 @@ function WorkOrder({ project: p, index }: { project: Project; index: number }) {
     <article
       className="relative rounded-sm border-[3px] border-ink px-7 pt-6 pb-7 shadow-[6px_6px_0_rgba(0,0,0,0.45)] compact:px-4 compact:pt-5"
       style={{
-        background: `${PAPER} repeating-linear-gradient(180deg, transparent 0 27px, rgba(27,27,47,0.06) 27px 28px)`,
-        fontFamily: MONO,
+        background: PAPER,
+        fontFamily: SANS,
       }}
     >
       {/* chincheta */}
@@ -262,8 +264,8 @@ function WorkOrder({ project: p, index }: { project: Project; index: number }) {
 
       <header className="flex items-start justify-between gap-4 border-b-2 border-dashed border-ink/40 pb-3">
         <div>
-          <p className="m-0 text-[11px] tracking-[0.25em] text-ink/55 uppercase">{t('Orden de trabajo', 'Work order')}</p>
-          <p className="m-0 mt-0.5 text-sm font-semibold text-ink/70">Nº {num(index)}</p>
+          <p className="m-0 text-[13px] font-semibold tracking-[0.2em] text-ink/60 uppercase" style={{ fontFamily: COND }}>{t('Orden de trabajo', 'Work order')}</p>
+          <p className="m-0 mt-0.5 text-[15px] font-semibold text-ink/75" style={{ fontFamily: MONO }}>Nº {num(index)}</p>
         </div>
         <span
           aria-hidden="true"
@@ -277,23 +279,23 @@ function WorkOrder({ project: p, index }: { project: Project; index: number }) {
       <h3 className="m-0 mt-4 text-[38px] leading-none tracking-wide text-ink compact:text-3xl" style={{ fontFamily: STENCIL }}>
         {p.name}
       </h3>
-      <p className="m-0 mt-2 text-[15px] leading-snug font-semibold text-ink/80">{pick(p, 'tagline')}</p>
+      <p className="m-0 mt-2.5 text-lg leading-snug font-semibold text-ink">{pick(p, 'tagline')}</p>
 
-      <dl className="m-0 mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] compact:grid-cols-1">
+      <dl className="m-0 mt-5 grid grid-cols-2 gap-x-6 gap-y-2 text-[15px] compact:grid-cols-1">
         {fields.map(([k, v]) => (
-          <div key={k} className="flex gap-2 border-b border-ink/15 pb-1">
-            <dt className="text-ink/50 uppercase">{k}:</dt>
+          <div key={k} className="flex items-baseline gap-2 border-b border-ink/15 pb-1">
+            <dt className="text-[13px] font-semibold tracking-wider text-ink/55 uppercase" style={{ fontFamily: COND, lineHeight: '22px' }}>{k}</dt>
             <dd className="m-0 font-semibold text-ink">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <p className="m-0 mt-5 text-[13.5px] leading-[1.75] text-ink/80">{pick(p, 'summary')}</p>
+      <p className="m-0 mt-5 text-base leading-[1.65] font-medium text-ink">{pick(p, 'summary')}</p>
 
-      <p className="m-0 mt-5 text-[11px] tracking-[0.25em] text-ink/55 uppercase">{t('Qué hace', 'What it does')}</p>
+      <p className="m-0 mt-6 text-[13px] font-semibold tracking-[0.2em] text-ink/60 uppercase" style={{ fontFamily: COND }}>{t('Qué hace', 'What it does')}</p>
       <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
         {pick(p, 'features').map((f) => (
-          <li key={f} className="flex gap-2.5 text-[13.5px] leading-snug text-ink/85">
+          <li key={f} className="flex gap-2.5 text-[15.5px] leading-snug font-medium text-ink">
             <svg viewBox="0 0 18 18" className="mt-px h-[18px] w-[18px] shrink-0" fill="none" aria-hidden="true">
               <rect x="1.5" y="1.5" width="15" height="15" rx="1" stroke={INK} strokeWidth="2" />
               <path d="M4.5 9.5l3 3 6.5-8" stroke="#c23a3a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -303,10 +305,10 @@ function WorkOrder({ project: p, index }: { project: Project; index: number }) {
         ))}
       </ul>
 
-      <p className="m-0 mt-5 text-[11px] tracking-[0.25em] text-ink/55 uppercase">{t('Material', 'Materials')}</p>
+      <p className="m-0 mt-6 text-[13px] font-semibold tracking-[0.2em] text-ink/60 uppercase" style={{ fontFamily: COND }}>{t('Material', 'Materials')}</p>
       <ul aria-label={t('Tecnologías', 'Tech stack')} className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
         {pick(p, 'stack').map((s) => (
-          <li key={s} className="rounded-sm border-2 border-ink/70 bg-white/50 px-2 py-0.5 text-xs font-semibold text-ink">
+          <li key={s} className="rounded-sm border-2 border-ink/70 bg-white/60 px-2 py-0.5 text-[13px] font-semibold text-ink">
             {s}
           </li>
         ))}
@@ -352,7 +354,7 @@ function Blueprint({ project: p }: { project: Project }) {
       <div className="rounded-sm border-2 border-white/60 p-3">
         {p.visual === 'nisguard' ? <NisguardPlan /> : <ContrastePlan />}
         {/* cajetín del plano */}
-        <figcaption className="mt-3 ml-auto grid w-fit grid-cols-[auto_auto] border-2 border-white/60 text-[10px] text-white/80 uppercase" style={{ fontFamily: MONO }}>
+        <figcaption className="mt-3 ml-auto grid w-fit grid-cols-[auto_auto] border-2 border-white/60 text-xs font-semibold tracking-wide text-white/85 uppercase" style={{ fontFamily: COND }}>
           <span className="border-r-2 border-b-2 border-white/60 px-2 py-1">{t('Plano', 'Drawing')}</span>
           <span className="border-b-2 border-white/60 px-2 py-1 font-semibold text-white">{p.name}</span>
           <span className="border-r-2 border-white/60 px-2 py-1">{t('Escala', 'Scale')}</span>
@@ -371,11 +373,11 @@ function Box({ x, y, w, h, label, sub, dashed }: { x: number; y: number; w: numb
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} fill="rgba(255,255,255,0.05)" stroke={W} strokeWidth="2" strokeDasharray={dashed ? '6 4' : undefined} />
-      <text x={x + w / 2} y={y + h / 2 + (sub ? -2 : 4)} textAnchor="middle" fill={W} fontSize="13" fontFamily={MONO} fontWeight="600">
+      <text x={x + w / 2} y={y + h / 2 + (sub ? -2 : 4)} textAnchor="middle" fill={W} fontSize="15" fontFamily={COND} fontWeight="700">
         {label}
       </text>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="9.5" fontFamily={MONO}>
+        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="12" fontFamily={COND} fontWeight="500">
           {sub}
         </text>
       )}
@@ -402,7 +404,7 @@ function Dimension({ x1, x2, y, label }: { x1: number; x2: number; y: number; la
   return (
     <g stroke="rgba(255,255,255,0.45)" strokeWidth="1">
       <path d={`M${x1} ${y - 5}v10M${x2} ${y - 5}v10M${x1} ${y}H${x2}`} />
-      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" fill="rgba(255,255,255,0.55)" stroke="none" fontSize="8.5" fontFamily={MONO}>
+      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" fill="rgba(255,255,255,0.7)" stroke="none" fontSize="11" fontFamily={COND} fontWeight="600">
         {label}
       </text>
     </g>
@@ -430,7 +432,7 @@ function NisguardPlan() {
           <g key={n}>
             <path d={`M222 102V${y + 12}H250`} fill="none" stroke={W} strokeWidth="1.5" strokeDasharray="4 3" />
             <rect x={250} y={y} width={92} height={24} fill="rgba(255,255,255,0.05)" stroke={W} strokeWidth="1.5" />
-            <text x={296} y={y + 16} textAnchor="middle" fill={W} fontSize="11" fontFamily={MONO} fontWeight="600">
+            <text x={296} y={y + 17} textAnchor="middle" fill={W} fontSize="13.5" fontFamily={COND} fontWeight="700">
               {n}
             </text>
             <path d={`M348 ${y + 12}l5 5 9-11`} fill="none" stroke="#7fe3c9" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -438,7 +440,7 @@ function NisguardPlan() {
         )
       })}
       <Arrow d="M162 230H70V102" />
-      <text x={116} y={246} textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="9.5" fontFamily={MONO}>
+      <text x={116} y={246} textAnchor="middle" fill="rgba(255,255,255,0.85)" fontSize="12.5" fontFamily={COND} fontWeight="600">
         {t('informe + cambios', 'report + fixes')}
       </text>
       <Dimension x1={250} x2={342} y={128} label={t('NORMATIVA', 'REGULATION')} />
@@ -455,7 +457,7 @@ function ContrastePlan() {
       <Dimension x1={20} x2={130} y={22} label={t('ENTRADA', 'INPUT')} />
       {/* la noticia */}
       <rect x={20} y={36} width={110} height={150} fill="rgba(255,255,255,0.05)" stroke={W} strokeWidth="2" />
-      <text x={75} y={56} textAnchor="middle" fill={W} fontSize="11" fontFamily={MONO} fontWeight="600">
+      <text x={75} y={57} textAnchor="middle" fill={W} fontSize="13.5" fontFamily={COND} fontWeight="700">
         {t('NOTICIA', 'NEWS STORY')}
       </text>
       {[72, 84, 96, 108, 120, 132, 144, 156, 168].map((y, i) => (
@@ -469,18 +471,18 @@ function ContrastePlan() {
           <g key={o}>
             <Arrow d={`M270 110C285 110 285 ${y + 14} 292 ${y + 14}`} />
             <rect x={294} y={y} width={100} height={28} fill="rgba(255,255,255,0.05)" stroke={W} strokeWidth="1.5" />
-            <text x={344} y={y + 18} textAnchor="middle" fill={W} fontSize="7.4" fontFamily={MONO} fontWeight="600">
+            <text x={344} y={y + 18.5} textAnchor="middle" fill={W} fontSize="11" fontFamily={COND} fontWeight="700">
               {o}
             </text>
           </g>
         )
       })}
       <Dimension x1={298} x2={390} y={44} label={t('SALIDA', 'OUTPUT')} />
-      <text x={20} y={214} fill="rgba(255,255,255,0.6)" fontSize="9.5" fontFamily={MONO}>
+      <text x={20} y={214} fill="rgba(255,255,255,0.8)" fontSize="12.5" fontFamily={COND} fontWeight="500">
         {t('— frases marcadas en el propio texto', '— sentences flagged right in the text')}
       </text>
       <path d="M32 222H60" stroke="#ffd23f" strokeWidth="4" strokeLinecap="round" />
-      <text x={20} y={250} fill="rgba(255,255,255,0.45)" fontSize="9" fontFamily={MONO}>
+      <text x={20} y={252} fill="rgba(255,255,255,0.7)" fontSize="12" fontFamily={COND} fontWeight="500">
         {t('Gratis · dominio público (CC0)', 'Free · public domain (CC0)')}
       </text>
     </svg>
