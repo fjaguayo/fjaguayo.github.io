@@ -37,7 +37,7 @@ export default function GimnasioInterior({ onExit }: Props) {
 
         <section
           aria-label={t('Gimnasio: rango y rutina de entrenamiento', 'Gym: rank and training routine')}
-          className="mt-6 grid flex-1 grid-cols-[minmax(280px,340px)_1fr] items-stretch gap-7 max-lg:grid-cols-1 compact:mt-4 compact:gap-5"
+          className="mt-5 grid flex-1 grid-cols-[minmax(260px,320px)_1fr] items-stretch gap-7 max-lg:grid-cols-1 compact:mt-4 compact:gap-5"
         >
           <MirrorPanel />
           <Chalkboard />
@@ -133,7 +133,7 @@ function MirrorPanel() {
       initial={{ x: -30, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 240, damping: 24, delay: 0.1 }}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
     >
       {/* espejo con marco de aluminio */}
       <div
@@ -148,7 +148,7 @@ function MirrorPanel() {
           alt={t('Mapa muscular de Symmetry: core y aductores en oro, el resto del cuerpo en plata', 'Symmetry muscle map: core and adductors in gold, the rest of the body in silver')}
           draggable={false}
           className="relative w-auto object-contain mix-blend-lighten"
-          style={{ maxHeight: 'max(220px, calc(100dvh - 470px))' }}
+          style={{ maxHeight: 'max(220px, calc(100dvh - 500px))' }}
         />
       </div>
 
@@ -227,21 +227,21 @@ function Chalkboard() {
       className="relative flex flex-col"
     >
       <div
-        className="relative flex flex-1 flex-col rounded-md border-[10px] border-[#6b6f78] p-7 shadow-[0_0_0_3px_#000,inset_0_0_60px_rgba(0,0,0,.65),0_18px_40px_rgba(0,0,0,.55)] compact:p-4"
+        className="relative flex flex-1 flex-col rounded-md border-[10px] border-[#6b6f78] px-7 py-5 shadow-[0_0_0_3px_#000,inset_0_0_60px_rgba(0,0,0,.65),0_18px_40px_rgba(0,0,0,.55)] compact:p-4"
         style={{
           backgroundColor: '#25292a',
           backgroundImage: `${noise(0.06, 0.6)}, radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%), radial-gradient(ellipse at 80% 85%, rgba(255,255,255,.05), transparent 50%)`,
           borderStyle: 'ridge',
         }}
       >
-        <h3 className="m-0 mb-5 text-center text-4xl leading-none text-white/90 compact:text-3xl" style={{ fontFamily: CHALK }}>
+        <h3 className="m-0 mb-3 text-center text-[32px] leading-none text-white/90 compact:text-3xl" style={{ fontFamily: CHALK }}>
           {t('Rutina de la semana', "This week's routine")}
           <svg viewBox="0 0 300 12" className="mx-auto mt-1 block h-3 w-64" aria-hidden="true">
             <path d="M4 8 C 60 2, 120 11, 180 5 S 270 4, 296 7" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="3" strokeLinecap="round" />
           </svg>
         </h3>
 
-        <div className="grid flex-1 content-evenly grid-cols-2 gap-x-10 gap-y-7 max-md:grid-cols-1 compact:gap-y-5">
+        <div className="grid flex-1 content-evenly grid-cols-2 gap-x-10 gap-y-5 max-md:grid-cols-1 compact:gap-y-5">
           {ROUTINES.map((r, i) => (
             <ChalkRoutine key={r.id} routine={r} index={i} />
           ))}
@@ -284,12 +284,12 @@ function ChalkRoutine({ routine, index }: { routine: Routine; index: number }) {
 
       <ol className="m-0 mt-2 list-none p-0">
         {routine.exercises.map((ex) => (
-          <li key={ex.name + ex.gear} className="flex items-baseline gap-2 border-b border-dashed border-white/15 py-1 text-[19px] leading-tight text-white/90 last:border-b-0 compact:text-[17px]">
+          <li key={ex.name + ex.gear} className="flex items-baseline gap-2 border-b border-dashed border-white/15 py-[3px] text-[17px] leading-tight text-white/90 last:border-b-0 compact:text-[17px]">
             <span className="min-w-0 flex-1">
               {g(ex.name)}
               {ex.gear && <span className="text-white/50"> ({g(ex.gear)})</span>}
             </span>
-            <span className="shrink-0 text-[22px] text-[#f3e9a8] compact:text-xl">
+            <span className="shrink-0 text-[19px] text-[#f3e9a8] compact:text-lg">
               {ex.sets}×{ex.reps}
             </span>
           </li>
