@@ -67,7 +67,7 @@ docs/         especificaciones del proyecto
 ## Panel para editar
 
 En [fjaguayo.github.io/admin](https://fjaguayo.github.io/admin/) hay un panel para cambiar el CV,
-el contacto, las redes, la formación, los viajes, el cine, el arcade y las mascotas sin tocar
+el contacto, las redes, la formación, los viajes, el cine, los proyectos, el arcade, el gimnasio y las mascotas sin tocar
 código. Se entra con una llave de GitHub (un token que solo puede escribir en este repo; el
 propio panel explica cómo crearla). Al publicar, el panel hace un commit en `main` y la web se
 vuelve a publicar sola en un par de minutos.
