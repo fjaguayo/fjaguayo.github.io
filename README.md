@@ -29,6 +29,7 @@ colonia de hormigas.
 | Edificio | Qué hay dentro |
 |----------|----------------|
 | Universidad | Mi formación, del colegio a la universidad |
+| La Empresa | Mis proyectos, de ICB a los robots, con enlaces a cada uno |
 | Cartel de bienvenida | Mi currículum, para leerlo o descargarlo en PDF |
 | Aeropuerto | Un globo 3D con los países que he visitado |
 | Gimnasio | Mi rutina y mi rango en Symmetry |
@@ -39,7 +40,7 @@ colonia de hormigas.
 | Correos | Una postal para escribirme |
 | Metro | El plano para ir directo a cualquier edificio |
 
-La Empresa, El Taller y la Casa siguen en obras.
+El Taller y la Casa siguen en obras.
 
 ## Cómo está hecha
 
