@@ -18,6 +18,7 @@ export type Field =
   | (Base & { type: 'text'; long?: boolean; placeholder?: string })
   | (Base & { type: 'number'; step?: number })
   | (Base & { type: 'color' })
+  | (Base & { type: 'select'; options: { value: string; label: string }[] })
   | (Base & {
       type: 'image'
       /** Carpeta de public/ donde se guarda la imagen. */
@@ -42,6 +43,7 @@ export type Field =
       open?: boolean
     })
   | (Base & { type: 'record'; fields: Field[]; title: (item: Obj, key: string) => string })
+  | (Base & { type: 'group'; fields: Field[] })
 
 export interface Section {
   id: string
@@ -62,7 +64,7 @@ export const SECTIONS: Section[] = [
     file: 'cv',
     title: 'Currículum',
     where: 'Cartel de bienvenida',
-    intro: 'Sube el PDF nuevo en español o en inglés. Las páginas que se ven en la web se generan solas a partir del PDF.',
+    intro: 'Versiones en español e inglés del currículum. Al reemplazar un PDF, las imágenes de cada página se generan automáticamente.',
     fields: [],
   },
   {
@@ -70,7 +72,7 @@ export const SECTIONS: Section[] = [
     file: 'contacto',
     title: 'Contacto',
     where: 'Correos',
-    intro: 'El correo al que llegan las postales y el asunto con el que llegan.',
+    intro: 'Dirección de correo que recibe los mensajes del formulario de contacto y asunto con el que llegan.',
     fields: [
       { type: 'text', key: 'email', label: 'Correo', placeholder: 'tucorreo@gmail.com' },
       { type: 'text', key: 'subject', label: 'Asunto (español)' },
@@ -78,8 +80,8 @@ export const SECTIONS: Section[] = [
       {
         type: 'text',
         key: 'formspreeId',
-        label: 'Id de Formspree',
-        hint: 'Con id, la postal se envía desde la web. Vacío, se abre el correo del visitante.',
+        label: 'Identificador de Formspree',
+        hint: 'Con identificador, el mensaje se envía desde la web. Sin él, se abre el cliente de correo del visitante.',
       },
     ],
   },
@@ -88,7 +90,7 @@ export const SECTIONS: Section[] = [
     file: 'redes',
     title: 'Redes sociales',
     where: 'Centro Cívico',
-    intro: 'Cada tarjeta del tablón. El logo se ve mejor cuadrado y con fondo transparente (PNG).',
+    intro: 'Perfiles mostrados en el tablón de redes. Se recomienda un logotipo cuadrado con fondo transparente (PNG).',
     fields: [
       {
         type: 'list',
@@ -111,7 +113,7 @@ export const SECTIONS: Section[] = [
     file: 'universidad',
     title: 'Formación',
     where: 'Universidad',
-    intro: 'Las diapositivas del carrusel, en orden. Las fotos se ven enteras; mejor apaisadas (16:10).',
+    intro: 'Etapas de formación del carrusel, en orden. Se recomiendan imágenes horizontales en proporción 16:10.',
     fields: [
       {
         type: 'list',
@@ -135,7 +137,7 @@ export const SECTIONS: Section[] = [
     file: 'viajes',
     title: 'Viajes',
     where: 'Aeropuerto',
-    intro: 'Los países que se pintan en el globo. Elige el país en la lista y se rellenan solos el código y la chincheta.',
+    intro: 'Países marcados en el globo. Al seleccionar el país, el código y la posición de la chincheta se completan automáticamente.',
     fields: [
       {
         type: 'list',
@@ -158,7 +160,7 @@ export const SECTIONS: Section[] = [
     file: 'cine',
     title: 'Cine',
     where: 'Cine',
-    intro: 'Series, pelis y anime por categoría. El id de IMDb sale en la dirección de la ficha: imdb.com/title/tt0903747/.',
+    intro: 'Catálogo por categoría. El identificador de IMDb figura en la dirección de cada ficha, por ejemplo imdb.com/title/tt0903747/.',
     fields: [
       {
         type: 'list',
@@ -179,9 +181,9 @@ export const SECTIONS: Section[] = [
               { type: 'text', key: 'title', label: 'Título (español)' },
               { type: 'text', key: 'titleEn', label: 'Título (inglés)', optional: true, hint: 'Solo si cambia.' },
               { type: 'text', key: 'year', label: 'Año' },
-              { type: 'text', key: 'imdbId', label: 'Id de IMDb', placeholder: 'tt0903747' },
+              { type: 'text', key: 'imdbId', label: 'Identificador de IMDb', placeholder: 'tt0903747' },
               { type: 'image', key: 'poster', label: 'Carátula', optional: true, dir: 'cine', store: 'name', maxWidth: 360, nameFrom: 'imdbId' },
-              { type: 'text', key: 'tag', label: 'Etiqueta', optional: true, hint: 'Corta, junto al año. Por ejemplo, el estudio.' },
+              { type: 'text', key: 'tag', label: 'Etiqueta', optional: true, hint: 'Texto breve junto al año, por ejemplo el estudio.' },
             ],
           },
         ],
@@ -193,9 +195,9 @@ export const SECTIONS: Section[] = [
     file: 'arcade',
     title: 'Arcade',
     where: 'Arcade',
-    intro: 'Tus juegos de la recreativa, los grupos del tocadiscos y el enlace de la mesa de DnD.',
+    intro: 'Juegos de la máquina recreativa, grupos del tocadiscos y enlace de la campaña de DnD.',
     fields: [
-      { type: 'text', key: 'dndUrl', label: 'Página de la campaña de DnD', hint: 'Vacío: la mesa avisa de que llegará pronto.' },
+      { type: 'text', key: 'dndUrl', label: 'Web de la campaña de DnD', hint: 'Si se deja vacío, se muestra el aviso «Próximamente».' },
       {
         type: 'list',
         key: 'games',
@@ -207,9 +209,9 @@ export const SECTIONS: Section[] = [
           {
             type: 'number',
             key: 'steamId',
-            label: 'Número de Steam',
+            label: 'Identificador de Steam',
             optional: true,
-            hint: 'El número de la tienda: store.steampowered.com/app/<número>/',
+            hint: 'Número que aparece en la tienda: store.steampowered.com/app/<número>/',
           },
           { type: 'text', key: 'url', label: 'Enlace', optional: true, hint: 'Solo para juegos que no están en Steam.' },
           { type: 'image', key: 'cover', label: 'Carátula', optional: true, dir: 'arcade/juegos', store: 'path', maxWidth: 720, square: true, nameFrom: 'title' },
@@ -226,7 +228,7 @@ export const SECTIONS: Section[] = [
           { type: 'text', key: 'title', label: 'Grupo o álbum' },
           { type: 'text', key: 'artist', label: 'Artista', optional: true, hint: 'Solo si es un álbum y no un grupo.' },
           { type: 'image', key: 'photo', label: 'Foto del grupo', optional: true, dir: 'arcade/grupos', store: 'path', maxWidth: 447, square: true, nameFrom: 'title' },
-          { type: 'image', key: 'cover', label: 'Carátula', optional: true, dir: 'arcade/grupos', store: 'path', maxWidth: 640, square: true, hint: 'También vale pegar el enlace de la imagen de Spotify.' },
+          { type: 'image', key: 'cover', label: 'Carátula', optional: true, dir: 'arcade/grupos', store: 'path', maxWidth: 640, square: true, hint: 'Admite también la URL de la imagen en Spotify.' },
           { type: 'color', key: 'color', label: 'Color del disco' },
           {
             type: 'list',
@@ -236,10 +238,77 @@ export const SECTIONS: Section[] = [
             newItem: () => ({ title: '' }),
             fields: [
               { type: 'text', key: 'title', label: 'Canción' },
-              { type: 'text', key: 'spotify', label: 'Enlace de Spotify', optional: true, hint: 'Compartir → Copiar enlace. Si falta, se abre la búsqueda.' },
-              { type: 'image', key: 'cover', label: 'Carátula', optional: true, dir: 'arcade/grupos', store: 'path', maxWidth: 640, square: true, hint: 'Si falta, la del grupo.' },
+              { type: 'text', key: 'spotify', label: 'Enlace de Spotify', optional: true, hint: 'Compartir → Copiar enlace. Si se omite, se abre la búsqueda de Spotify.' },
+              { type: 'image', key: 'cover', label: 'Carátula', optional: true, dir: 'arcade/grupos', store: 'path', maxWidth: 640, square: true, hint: 'Si se omite, se utiliza la del grupo.' },
             ],
           },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gym',
+    file: 'gym',
+    title: 'Gimnasio',
+    where: 'Gimnasio',
+    intro: 'Rango de Symmetry y rutinas de entrenamiento. Las dos primeras rutinas se muestran a la izquierda y el resto a la derecha.',
+    fields: [
+      {
+        type: 'group',
+        key: 'symmetry',
+        label: 'Rango de Symmetry',
+        fields: [
+          { type: 'text', key: 'rank', label: 'Rango', placeholder: 'Plata II' },
+          { type: 'text', key: 'percentile', label: 'Percentil', placeholder: 'Top 55 % más fuerte' },
+          { type: 'text', key: 'url', label: 'Enlace al perfil' },
+        ],
+      },
+      {
+        type: 'list',
+        key: 'routines',
+        label: 'Rutinas',
+        title: (r) => str(r.name) || 'Rutina nueva',
+        newItem: () => ({ id: `rutina-${Date.now().toString(36)}`, name: '', meta: '', focus: '', color: 'var(--color-sky)', exercises: [] }),
+        fields: [
+          { type: 'text', key: 'name', label: 'Nombre' },
+          { type: 'text', key: 'meta', label: 'Duración o lugar', placeholder: '6 ejercicios' },
+          { type: 'text', key: 'focus', label: 'Músculos principales', placeholder: 'Dorsales · Pecho · Hombros' },
+          {
+            type: 'select',
+            key: 'color',
+            label: 'Color',
+            options: [
+              { value: 'var(--color-sky)', label: 'Azul' },
+              { value: 'var(--color-mint)', label: 'Verde menta' },
+              { value: 'var(--color-berry)', label: 'Rojo' },
+              { value: 'var(--color-sun)', label: 'Amarillo' },
+            ],
+          },
+          {
+            type: 'list',
+            key: 'exercises',
+            label: 'Ejercicios',
+            title: (e) => [str(e.name) || 'Ejercicio nuevo', e.sets ? `${e.sets} × ${str(e.reps)}` : ''].filter(Boolean).join(' · '),
+            newItem: () => ({ name: '', sets: 3, reps: '10' }),
+            fields: [
+              { type: 'text', key: 'name', label: 'Ejercicio' },
+              { type: 'text', key: 'gear', label: 'Material', optional: true, placeholder: 'Máquina, Mancuerna, Barra EZ…' },
+              { type: 'number', key: 'sets', label: 'Series' },
+              { type: 'text', key: 'reps', label: 'Repeticiones o tiempo', placeholder: '10 o 45 s' },
+            ],
+          },
+        ],
+      },
+      {
+        type: 'list',
+        key: 'translations',
+        label: 'Traducciones al inglés',
+        hint: 'Cada texto del gimnasio en español con su versión en inglés. Lo que no esté aquí se muestra igual en los dos idiomas.',
+        title: (t) => (str(t.es) ? `${str(t.es)} → ${str(t.en)}` : 'Traducción nueva'),
+        newItem: () => ({ es: '', en: '' }),
+        fields: [
+          { type: 'text', key: 'es', label: 'Español' },
+          { type: 'text', key: 'en', label: 'Inglés' },
         ],
       },
     ],
@@ -249,7 +318,7 @@ export const SECTIONS: Section[] = [
     file: 'mascotas',
     title: 'Mascotas',
     where: 'El Parque',
-    intro: 'Lo que cuenta la ficha de cada mascota al pulsar su terrario.',
+    intro: 'Información que muestra la ficha de cada mascota al seleccionar su terrario.',
     fields: [
       {
         type: 'record',

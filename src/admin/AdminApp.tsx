@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { BRANCH, GitHub, GitHubError, OWNER, REPO, utf8 } from './github'
 import { SECTIONS, type Obj } from './sections'
-import { Btn, Fields, UploadsContext, type Uploads } from './Form'
+import { Badge, Btn, Fields, Icon, UploadsContext, inputCls, type Uploads } from './Form'
 import CvEditor, { type CvData, type CvDraft, type CvLang } from './CvEditor'
 import type { Prepared } from './media'
 
@@ -12,7 +12,7 @@ import type { Prepared } from './media'
  * y al publicar hace un commit en `main` con los cambios y las imágenes nuevas. GitHub Actions
  * compila y publica la web sola en un par de minutos.
  *
- * La llave (un token de GitHub) solo se guarda en esta pestaña: al cerrarla hay que volver a ponerla.
+ * El token de GitHub solo se guarda en esta pestaña: al cerrarla hay que volver a ponerla.
  */
 
 const TOKEN_KEY = 'fjah-admin-token'
@@ -70,7 +70,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
     try {
       const { canPush } = await new GitHub(t).check()
       if (!canPush) {
-        setError('La llave funciona, pero no tiene permiso para escribir. Dale "Contents: Read and write".')
+        setError('El token es válido, pero no tiene permiso de escritura. Asígnele "Contents: Read and write".')
         return
       }
       sessionStorage.setItem(TOKEN_KEY, t)
@@ -78,8 +78,8 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
     } catch (err) {
       setError(
         err instanceof GitHubError && (err.status === 401 || err.status === 404)
-          ? `Esa llave no sirve o no tiene acceso a ${REPO}. Revisa que la hayas copiado entera y que el repositorio esté elegido.`
-          : 'No se ha podido conectar con GitHub. Prueba otra vez en un momento.',
+          ? `El token no es válido o no tiene acceso a ${REPO}. Compruebe que está completo y que el repositorio está seleccionado.`
+          : 'No se ha podido conectar con GitHub. Inténtelo de nuevo en unos instantes.',
       )
     } finally {
       setBusy(false)
@@ -87,68 +87,82 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center p-6">
-      <form
-        onSubmit={submit}
-        className="w-full max-w-[520px] rounded-2xl border-4 border-ink bg-cream shadow-[8px_8px_0_var(--color-ink)]"
-      >
-        <header className="rounded-t-xl border-b-4 border-ink bg-sun px-6 py-4">
-          <h1 className="m-0 font-display text-3xl uppercase leading-none tracking-wide">Panel de FJAH City</h1>
-          <p className="mt-1 mb-0 text-sm font-semibold">Cambia el CV, tus listas y tus textos sin tocar código.</p>
-        </header>
-        <div className="flex flex-col gap-4 px-6 py-5">
-          {/* el usuario oculto deja que el gestor de contraseñas guarde la llave */}
-          <input type="text" name="username" autoComplete="username" value={OWNER} readOnly hidden />
-          <div>
-            <label htmlFor="token" className="mb-1 block text-sm font-bold">
-              Tu llave de GitHub
-            </label>
-            <input
-              id="token"
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              placeholder="github_pat_…"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              className="w-full rounded-lg border-[3px] border-ink bg-white px-3 py-2 font-mono text-sm outline-none focus:border-sky"
-            />
-          </div>
-          {error && <p className="m-0 text-sm font-bold text-berry">{error}</p>}
-          <Btn type="submit" tone="sun" disabled={busy || !value.trim()}>
-            {busy ? 'Comprobando…' : 'Entrar'}
-          </Btn>
-
-          <details className="rounded-lg border-2 border-ink/20 bg-white px-4 py-3 text-sm">
-            <summary className="cursor-pointer font-bold">¿No tienes llave? Se hace una vez</summary>
-            <ol className="mb-0 list-decimal pl-5 leading-relaxed">
-              <li>
-                Abre{' '}
-                <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-sky">
-                  este enlace de GitHub
-                </a>
-                . Ya viene casi todo rellenado.
-              </li>
-              <li>
-                En <b>Repository access</b>, elige <b>Only select repositories</b> y marca <b>{REPO}</b>.
-              </li>
-              <li>
-                Comprueba que en permisos sale <b>Contents: Read and write</b> (y <b>Actions: Read</b>, para ver cuándo se ha
-                publicado).
-              </li>
-              <li>
-                Pulsa <b>Generate token</b>, copia la llave y pégala aquí. Deja que el navegador la guarde como contraseña y no
-                tendrás que buscarla otra vez.
-              </li>
-            </ol>
-            <p className="mt-2 mb-0 text-xs text-ink/60">
-              La llave solo vale para este repositorio y caduca en un año. Aquí solo se guarda mientras la pestaña esté
-              abierta.
-            </p>
-          </details>
+    <div className="flex min-h-full flex-col items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="mb-6 flex items-center gap-3">
+        <Logo />
+        <div>
+          <p className="m-0 text-base font-semibold text-slate-900">FJAH City</p>
+          <p className="m-0 text-xs text-slate-500">Panel de administración</p>
         </div>
+      </div>
+      <form onSubmit={submit} className="w-full max-w-[440px] rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="px-7 pt-7 pb-6">
+          <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900">Iniciar sesión</h1>
+          <p className="mt-1.5 mb-6 text-sm text-slate-500">Acceso con un token personal de GitHub con permiso sobre {REPO}.</p>
+          {/* el usuario oculto deja que el gestor de contraseñas guarde el token */}
+          <input type="text" name="username" autoComplete="username" value={OWNER} readOnly hidden />
+          <label htmlFor="token" className="mb-1.5 block text-sm font-medium text-slate-800">
+            Token de acceso
+          </label>
+          <input
+            id="token"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            placeholder="github_pat_…"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className={`${inputCls} font-mono`}
+          />
+          {error && (
+            <p className="mt-3 mb-0 flex gap-2 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800 ring-1 ring-red-200 ring-inset">
+              <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+              {error}
+            </p>
+          )}
+          <div className="mt-5">
+            <Btn type="submit" variant="primary" full disabled={busy || !value.trim()}>
+              {busy ? 'Verificando…' : 'Acceder'}
+            </Btn>
+          </div>
+        </div>
+        <details className="group border-t border-slate-200 bg-slate-50 px-7 py-4 text-sm text-slate-600">
+          <summary className="cursor-pointer list-none font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="chevron" className="h-3.5 w-3.5 text-slate-400 transition-transform group-open:rotate-90" />
+              Cómo obtener un token
+            </span>
+          </summary>
+          <ol className="mt-3 mb-0 list-decimal space-y-1.5 pl-5 leading-relaxed">
+            <li>
+              Abra el{' '}
+              <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700">
+                formulario de GitHub
+              </a>
+              , que ya incluye la configuración necesaria.
+            </li>
+            <li>
+              En <b className="font-medium text-slate-800">Repository access</b>, seleccione <b className="font-medium text-slate-800">Only select repositories</b> y
+              marque <b className="font-medium text-slate-800">{REPO}</b>.
+            </li>
+            <li>
+              Compruebe los permisos: <b className="font-medium text-slate-800">Contents: Read and write</b> y{' '}
+              <b className="font-medium text-slate-800">Actions: Read</b>.
+            </li>
+            <li>
+              Pulse <b className="font-medium text-slate-800">Generate token</b> y pegue el token en este formulario. El navegador puede guardarlo como contraseña.
+            </li>
+          </ol>
+          <p className="mt-3 mb-0 text-xs text-slate-500">El token caduca a los 12 meses y solo se conserva mientras la pestaña permanece abierta.</p>
+        </details>
       </form>
     </div>
+  )
+}
+
+function Logo() {
+  return (
+    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-sm font-semibold tracking-tight text-white">FJ</span>
   )
 }
 
@@ -183,7 +197,7 @@ function Editor({ gh, onLogout }: { gh: GitHub; onLogout: () => void }) {
       setShas(sh)
     } catch (err) {
       if (err instanceof GitHubError && err.status === 401) onLogout()
-      else setLoadError('No se han podido leer los contenidos de GitHub.')
+      else setLoadError('No se han podido cargar los contenidos desde GitHub.')
     }
   }, [gh, onLogout])
 
@@ -277,7 +291,7 @@ function Editor({ gh, onLogout }: { gh: GitHub; onLogout: () => void }) {
       if (
         moved.length &&
         !window.confirm(
-          `Mientras editabas, ${moved.join(', ')} ha cambiado en GitHub por otro lado. Si publicas, tus cambios lo sustituyen. ¿Seguir?`,
+          `Durante la edición, ${moved.join(', ')} se ha modificado en GitHub. Si continúa, sus cambios sustituirán esa versión. ¿Desea continuar?`,
         )
       ) {
         setPublish({ state: 'idle' })
@@ -305,7 +319,7 @@ function Editor({ gh, onLogout }: { gh: GitHub; onLogout: () => void }) {
         state: 'error',
         message:
           err instanceof GitHubError && err.status === 422
-            ? 'GitHub ha recibido otro cambio a la vez. Vuelve a pulsar Publicar.'
+            ? 'GitHub ha recibido otro cambio simultáneo. Vuelva a pulsar «Publicar cambios».'
             : `No se ha podido publicar: ${err instanceof Error ? err.message : 'error desconocido'}`,
       })
     }
@@ -315,60 +329,81 @@ function Editor({ gh, onLogout }: { gh: GitHub; onLogout: () => void }) {
 
   return (
     <UploadsContext.Provider value={uploadsCtx}>
-      <div className="flex h-full flex-col">
-        <header className="flex shrink-0 items-center gap-4 border-b-4 border-ink bg-ink px-5 py-3 text-cream">
-          <h1 className="m-0 font-display text-2xl uppercase leading-none tracking-wide text-sun">Panel de FJAH City</h1>
-          <span className="hidden text-sm text-cream/60 sm:inline">
-            {OWNER}/{REPO} · {BRANCH}
+      <div className="flex h-full flex-col bg-slate-50">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-5">
+          <Logo />
+          <div className="leading-tight">
+            <p className="m-0 text-sm font-semibold text-slate-900">FJAH City</p>
+            <p className="m-0 text-xs text-slate-500">Panel de administración</p>
+          </div>
+          <span className="ml-3 hidden items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-600 md:inline-flex">
+            {OWNER}/{REPO}
+            <span className="text-slate-400">·</span>
+            {BRANCH}
           </span>
-          <div className="ml-auto flex items-center gap-3">
-            <a href="/" target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-cream underline-offset-4 hover:underline">
-              Ver la web
+          <div className="ml-auto flex items-center gap-1">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-slate-700 no-underline hover:bg-slate-100"
+            >
+              Ver sitio
+              <Icon name="external" className="h-3.5 w-3.5" />
             </a>
-            <button type="button" onClick={onLogout} className="cursor-pointer border-0 bg-transparent text-sm font-bold text-cream/70 hover:text-cream">
-              Salir
-            </button>
+            <Btn variant="ghost" onClick={onLogout}>
+              Cerrar sesión
+            </Btn>
           </div>
         </header>
 
         <div className="flex min-h-0 flex-1">
-          <nav aria-label="Secciones" className="w-60 shrink-0 overflow-y-auto border-r-4 border-ink bg-[#f3e6c9] p-3">
-            <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-              {SECTIONS.map((s) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => setActive(s.id)}
-                    aria-current={active === s.id ? 'page' : undefined}
-                    className={`flex w-full cursor-pointer items-center gap-2 rounded-lg border-[3px] px-3 py-2 text-left ${
-                      active === s.id ? 'border-ink bg-sun shadow-[3px_3px_0_var(--color-ink)]' : 'border-transparent bg-transparent hover:bg-white/60'
-                    }`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-bold leading-tight">{s.title}</span>
-                      <span className="block text-xs text-ink/60">{s.where}</span>
-                    </span>
-                    {changed.has(s.id) && <span title="Cambios sin publicar" className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ink bg-berry" />}
-                  </button>
-                </li>
-              ))}
+          <nav aria-label="Secciones" className="w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white px-3 py-4">
+            <p className="mx-3 mt-0 mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Contenidos</p>
+            <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+              {SECTIONS.map((s) => {
+                const on = active === s.id
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => setActive(s.id)}
+                      aria-current={on ? 'page' : undefined}
+                      className={`relative flex w-full cursor-pointer items-center gap-2 rounded-md border-0 px-3 py-2 text-left transition-colors ${
+                        on ? 'bg-slate-100 text-slate-900' : 'bg-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      {on && <span className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-slate-900" />}
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-sm ${on ? 'font-semibold' : 'font-medium'}`}>{s.title}</span>
+                        <span className="block text-xs text-slate-400">{s.where}</span>
+                      </span>
+                      {changed.has(s.id) && <span title="Cambios sin publicar" className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 
           <main className="min-w-0 flex-1 overflow-y-auto">
             {loadError ? (
-              <div className="p-8">
-                <p className="font-bold text-berry">{loadError}</p>
+              <div className="p-10">
+                <p className="mt-0 text-sm text-red-700">{loadError}</p>
                 <Btn onClick={() => void load()}>Reintentar</Btn>
               </div>
             ) : !data ? (
-              <p className="p-8 font-bold text-ink/60">Cargando contenidos…</p>
+              <p className="p-10 text-sm text-slate-500">Cargando contenidos…</p>
             ) : (
-              <div className="mx-auto max-w-[860px] px-6 pt-6 pb-32">
-                <h2 className="m-0 font-display text-3xl uppercase tracking-wide">{section.title}</h2>
-                <p className="mt-1 mb-6 text-[15px] text-ink/70">
-                  <b className="text-ink">{section.where}.</b> {section.intro}
-                </p>
+              <div className="mx-auto max-w-[920px] px-8 pt-8 pb-36">
+                <div className="mb-6 border-b border-slate-200 pb-5">
+                  <p className="m-0 text-xs font-medium tracking-wide text-slate-500 uppercase">{section.where}</p>
+                  <div className="mt-1 flex items-center gap-3">
+                    <h2 className="m-0 text-2xl font-semibold tracking-tight text-slate-900">{section.title}</h2>
+                    {changed.has(section.id) && <Badge tone="amber">Cambios sin publicar</Badge>}
+                  </div>
+                  <p className="mt-2 mb-0 max-w-[680px] text-sm leading-relaxed text-slate-600">{section.intro}</p>
+                </div>
                 {section.id === 'cv' ? (
                   <CvEditor
                     cv={data.cv as unknown as CvData}
@@ -383,7 +418,9 @@ function Editor({ gh, onLogout }: { gh: GitHub; onLogout: () => void }) {
                     }
                   />
                 ) : (
-                  <Fields fields={section.fields} value={data[section.id]} onChange={(v) => setData({ ...data, [section.id]: v })} />
+                  <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+                    <Fields fields={section.fields} value={data[section.id]} onChange={(v) => setData({ ...data, [section.id]: v })} />
+                  </div>
                 )}
               </div>
             )}
@@ -412,53 +449,57 @@ function PublishBar({
   const status = (() => {
     switch (publish.state) {
       case 'saving':
-        return { tone: 'bg-sun', text: 'Guardando en GitHub…' }
+        return { tone: 'blue' as const, text: 'Guardando cambios en GitHub…' }
       case 'deploying':
-        return { tone: 'bg-sky text-white', text: 'Guardado. Publicando la web, tarda un par de minutos…' }
+        return { tone: 'blue' as const, text: 'Cambios guardados. Publicando el sitio (aprox. 2 minutos)…' }
       case 'live':
-        return { tone: 'bg-mint', text: 'Publicado. Ya se ve en fjaguayo.github.io (recarga la web si la tenías abierta).' }
+        return { tone: 'green' as const, text: 'Publicado. Los cambios ya están visibles en fjaguayo.github.io.' }
       case 'unknown':
-        return { tone: 'bg-mint', text: 'Guardado. La web se actualiza sola en un par de minutos.' }
+        return { tone: 'green' as const, text: 'Cambios guardados. El sitio se actualizará en unos minutos.' }
       case 'failed':
-        return { tone: 'bg-berry text-white', text: 'Guardado, pero la publicación ha fallado. Mira la pestaña Actions del repositorio.' }
+        return { tone: 'red' as const, text: 'Cambios guardados, pero la publicación ha fallado.' }
       case 'error':
-        return { tone: 'bg-berry text-white', text: publish.message }
+        return { tone: 'red' as const, text: publish.message }
       default:
         return null
     }
   })()
 
   if (!changed && !status) return null
+  const busy = publish.state === 'saving' || publish.state === 'deploying'
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center p-4">
-      <div className="pointer-events-auto flex max-w-[900px] flex-wrap items-center gap-3 rounded-2xl border-4 border-ink bg-cream px-4 py-3 shadow-[6px_6px_0_var(--color-ink)]">
+    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur">
+      <div className="ml-64 flex min-h-16 flex-wrap items-center gap-3 px-8 py-3">
         {status && (
-          <span className={`rounded-lg border-[3px] border-ink px-3 py-1.5 text-sm font-bold ${status.tone}`}>
+          <Badge tone={status.tone}>
+            {publish.state === 'live' || publish.state === 'unknown' ? <Icon name="check" className="h-3.5 w-3.5" /> : null}
+            {(publish.state === 'failed' || publish.state === 'error') && <Icon name="alert" className="h-3.5 w-3.5" />}
+            {busy && <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600" />}
             {status.text}
             {publish.state === 'failed' && (
-              <a href={`https://github.com/${OWNER}/${REPO}/actions`} target="_blank" rel="noopener noreferrer" className="ml-2 text-white underline">
-                Abrir
+              <a href={`https://github.com/${OWNER}/${REPO}/actions`} target="_blank" rel="noopener noreferrer" className="ml-1 font-semibold text-red-800">
+                Ver detalles
               </a>
             )}
-          </span>
+          </Badge>
         )}
-        {status && !changed && publish.state !== 'saving' && publish.state !== 'deploying' && (
-          <Btn small tone="ghost" onClick={onClose}>
+        {status && !changed && !busy && (
+          <Btn small variant="ghost" onClick={onClose}>
             Cerrar
           </Btn>
         )}
         {changed > 0 && (
-          <>
-            <span className="text-sm font-bold">
-              {changed === 1 ? '1 sección con cambios' : `${changed} secciones con cambios`}
+          <div className="ml-auto flex items-center gap-3">
+            <span className="text-sm text-slate-600">
+              {changed === 1 ? '1 sección con cambios sin publicar' : `${changed} secciones con cambios sin publicar`}
             </span>
-            <Btn tone="ghost" onClick={onDiscard} disabled={publish.state === 'saving'}>
+            <Btn onClick={onDiscard} disabled={publish.state === 'saving'}>
               Descartar
             </Btn>
-            <Btn tone="berry" onClick={onPublish} disabled={publish.state === 'saving'}>
+            <Btn variant="primary" onClick={onPublish} disabled={publish.state === 'saving'}>
               Publicar cambios
             </Btn>
-          </>
+          </div>
         )}
       </div>
     </div>

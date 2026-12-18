@@ -1,0 +1,344 @@
+{
+  "symmetry": {
+    "rank": "Plata II",
+    "percentile": "Top 55 % más fuerte",
+    "url": "https://symmetry.club/share/jackks/2940659"
+  },
+  "routines": [
+    {
+      "id": "pecho-espalda",
+      "name": "Pecho y espalda",
+      "meta": "6 ejercicios",
+      "focus": "Dorsales · Pecho · Hombros",
+      "color": "var(--color-sky)",
+      "exercises": [
+        {
+          "name": "Press de banca inclinado",
+          "gear": "Barra recta",
+          "sets": 1,
+          "reps": "10"
+        },
+        {
+          "name": "Press de banca inclinado",
+          "gear": "Mancuerna",
+          "sets": 4,
+          "reps": "10"
+        },
+        {
+          "name": "Press de pecho",
+          "gear": "Máquina",
+          "sets": 3,
+          "reps": "10"
+        },
+        {
+          "name": "Pullover en polea alta",
+          "gear": "Cuerda",
+          "sets": 1,
+          "reps": "10"
+        },
+        {
+          "name": "Jalón al pecho agarre supino",
+          "gear": "Máquina",
+          "sets": 4,
+          "reps": "10"
+        },
+        {
+          "name": "Remo agarre supino",
+          "gear": "Máquina",
+          "sets": 3,
+          "reps": "12"
+        }
+      ]
+    },
+    {
+      "id": "piernas",
+      "name": "Piernas",
+      "meta": "5 ejercicios",
+      "focus": "Cuádriceps · Aductores · Glúteos",
+      "color": "var(--color-mint)",
+      "exercises": [
+        {
+          "name": "Aducción de cadera",
+          "gear": "Máquina",
+          "sets": 4,
+          "reps": "10"
+        },
+        {
+          "name": "Extensión de rodilla",
+          "gear": "Máquina",
+          "sets": 3,
+          "reps": "12"
+        },
+        {
+          "name": "Sentadilla",
+          "gear": "Máquina Smith",
+          "sets": 1,
+          "reps": "10"
+        },
+        {
+          "name": "Sentadilla búlgara",
+          "gear": "Máquina Smith",
+          "sets": 3,
+          "reps": "10"
+        },
+        {
+          "name": "Peso muerto rumano",
+          "gear": "Barra recta",
+          "sets": 1,
+          "reps": "10"
+        }
+      ]
+    },
+    {
+      "id": "brazo-hombro",
+      "name": "Brazo y hombro",
+      "meta": "8 ejercicios",
+      "focus": "Hombros · Bíceps · Tríceps",
+      "color": "var(--color-berry)",
+      "exercises": [
+        {
+          "name": "Press de hombros",
+          "gear": "Máquina",
+          "sets": 3,
+          "reps": "10"
+        },
+        {
+          "name": "Elevaciones laterales",
+          "gear": "Mancuerna",
+          "sets": 3,
+          "reps": "10"
+        },
+        {
+          "name": "Aperturas inversas",
+          "gear": "Pec Deck",
+          "sets": 4,
+          "reps": "10"
+        },
+        {
+          "name": "Curl de bíceps",
+          "gear": "Barra EZ",
+          "sets": 3,
+          "reps": "12"
+        },
+        {
+          "name": "Curl martillo alternando",
+          "gear": "Mancuerna",
+          "sets": 1,
+          "reps": "10"
+        },
+        {
+          "name": "Extensión de tríceps con agarre V",
+          "gear": "Cable",
+          "sets": 3,
+          "reps": "10"
+        },
+        {
+          "name": "Extensión de tríceps tras nuca",
+          "gear": "Cuerda",
+          "sets": 1,
+          "reps": "10"
+        },
+        {
+          "name": "Cardio",
+          "sets": 1,
+          "reps": "40 min"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "name": "Core en casa",
+      "meta": "En casa",
+      "focus": "Abdomen · Oblicuos · Lumbar",
+      "color": "var(--color-sun)",
+      "exercises": [
+        {
+          "name": "Plancha",
+          "sets": 3,
+          "reps": "45 s"
+        },
+        {
+          "name": "Crunch abdominal",
+          "sets": 3,
+          "reps": "15"
+        },
+        {
+          "name": "Elevación de piernas",
+          "sets": 3,
+          "reps": "12"
+        },
+        {
+          "name": "Russian twist",
+          "sets": 3,
+          "reps": "20"
+        }
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "es": "Plata II",
+      "en": "Silver II"
+    },
+    {
+      "es": "Top 55 % más fuerte",
+      "en": "Top 55 % strongest"
+    },
+    {
+      "es": "Brazo y hombro",
+      "en": "Arms and shoulders"
+    },
+    {
+      "es": "Pecho y espalda",
+      "en": "Chest and back"
+    },
+    {
+      "es": "Piernas",
+      "en": "Legs"
+    },
+    {
+      "es": "Core en casa",
+      "en": "Core at home"
+    },
+    {
+      "es": "En casa",
+      "en": "At home"
+    },
+    {
+      "es": "5 ejercicios",
+      "en": "5 exercises"
+    },
+    {
+      "es": "6 ejercicios",
+      "en": "6 exercises"
+    },
+    {
+      "es": "8 ejercicios",
+      "en": "8 exercises"
+    },
+    {
+      "es": "Dorsales · Pecho · Hombros",
+      "en": "Lats · Chest · Shoulders"
+    },
+    {
+      "es": "Cuádriceps · Aductores · Glúteos",
+      "en": "Quads · Adductors · Glutes"
+    },
+    {
+      "es": "Hombros · Bíceps · Tríceps",
+      "en": "Shoulders · Biceps · Triceps"
+    },
+    {
+      "es": "Abdomen · Oblicuos · Lumbar",
+      "en": "Abs · Obliques · Lower back"
+    },
+    {
+      "es": "Press de banca inclinado",
+      "en": "Incline bench press"
+    },
+    {
+      "es": "Press de pecho",
+      "en": "Chest press"
+    },
+    {
+      "es": "Pullover en polea alta",
+      "en": "High cable pullover"
+    },
+    {
+      "es": "Jalón al pecho agarre supino",
+      "en": "Underhand lat pulldown"
+    },
+    {
+      "es": "Remo agarre supino",
+      "en": "Underhand row"
+    },
+    {
+      "es": "Aducción de cadera",
+      "en": "Hip adduction"
+    },
+    {
+      "es": "Extensión de rodilla",
+      "en": "Leg extension"
+    },
+    {
+      "es": "Sentadilla",
+      "en": "Squat"
+    },
+    {
+      "es": "Sentadilla búlgara",
+      "en": "Bulgarian split squat"
+    },
+    {
+      "es": "Peso muerto rumano",
+      "en": "Romanian deadlift"
+    },
+    {
+      "es": "Press de hombros",
+      "en": "Shoulder press"
+    },
+    {
+      "es": "Elevaciones laterales",
+      "en": "Lateral raises"
+    },
+    {
+      "es": "Aperturas inversas",
+      "en": "Reverse fly"
+    },
+    {
+      "es": "Curl de bíceps",
+      "en": "Biceps curl"
+    },
+    {
+      "es": "Curl martillo alternando",
+      "en": "Alternating hammer curl"
+    },
+    {
+      "es": "Extensión de tríceps con agarre V",
+      "en": "V-bar triceps pushdown"
+    },
+    {
+      "es": "Extensión de tríceps tras nuca",
+      "en": "Overhead triceps extension"
+    },
+    {
+      "es": "Plancha",
+      "en": "Plank"
+    },
+    {
+      "es": "Crunch abdominal",
+      "en": "Crunch"
+    },
+    {
+      "es": "Elevación de piernas",
+      "en": "Leg raise"
+    },
+    {
+      "es": "Barra EZ",
+      "en": "EZ bar"
+    },
+    {
+      "es": "Barra recta",
+      "en": "Barbell"
+    },
+    {
+      "es": "Cuerda",
+      "en": "Rope"
+    },
+    {
+      "es": "Cable",
+      "en": "Cable"
+    },
+    {
+      "es": "Máquina",
+      "en": "Machine"
+    },
+    {
+      "es": "Mancuerna",
+      "en": "Dumbbell"
+    },
+    {
+      "es": "Máquina Smith",
+      "en": "Smith machine"
+    }
+  ]
+}

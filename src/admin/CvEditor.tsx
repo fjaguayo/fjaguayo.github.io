@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Btn } from './Form'
+import { Badge, Btn, Icon } from './Form'
 import { pdfToPages, type Prepared } from './media'
 
 export type CvLang = 'es' | 'en'
@@ -31,7 +31,7 @@ export default function CvEditor({
   onDraft: (lang: CvLang, draft: CvDraft | null) => void
 }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid gap-5 xl:grid-cols-2">
       {LANGS.map((l) => (
         <CvCard key={l.id} lang={l.id} label={l.label} cv={cv} draft={drafts[l.id]} onDraft={(d) => onDraft(l.id, d)} />
       ))}
@@ -39,19 +39,7 @@ export default function CvEditor({
   )
 }
 
-function CvCard({
-  lang,
-  label,
-  cv,
-  draft,
-  onDraft,
-}: {
-  lang: CvLang
-  label: string
-  cv: CvData
-  draft?: CvDraft
-  onDraft: (d: CvDraft | null) => void
-}) {
+function CvCard({ lang, label, cv, draft, onDraft }: { lang: CvLang; label: string; cv: CvData; draft?: CvDraft; onDraft: (d: CvDraft | null) => void }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -65,45 +53,54 @@ function CvCard({
       const { pdf, pages } = await pdfToPages(file)
       onDraft({ fileName: file.name, pdf, pages })
     } catch {
-      setError('No se ha podido leer ese PDF. ¿Seguro que es un PDF?')
+      setError('No se ha podido leer el archivo. Compruebe que es un PDF válido.')
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <div className="rounded-xl border-[3px] border-ink bg-white p-4 shadow-[3px_3px_0_var(--color-ink)]">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="m-0 font-display text-xl uppercase tracking-wide">CV en {label.toLowerCase()}</h3>
-        {draft ? (
-          <span className="rounded bg-sun/50 px-2 py-0.5 text-xs font-bold">Nuevo, sin publicar</span>
-        ) : (
-          <a href={`${BASE}cv/${current.pdf}?v=${cv.version}`} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-sky">
-            Ver el PDF actual
-          </a>
-        )}
-      </div>
+    <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+      <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
+        <div>
+          <h3 className="m-0 text-sm font-semibold text-slate-900">Currículum · {label}</h3>
+          <p className="m-0 mt-0.5 font-mono text-xs text-slate-500">{draft ? draft.fileName : current.pdf}</p>
+        </div>
+        {draft ? <Badge tone="amber">Pendiente de publicar</Badge> : <Badge tone="green">Publicado</Badge>}
+      </header>
 
-      <div className="mb-3 flex gap-2 overflow-x-auto rounded-lg bg-[#d9d4c7] p-2">
+      <div className="flex gap-3 overflow-x-auto bg-slate-100 px-5 py-4">
         {pages.map((src, i) => (
-          <img key={src} src={src} alt={`Página ${i + 1}`} className="h-44 w-auto rounded border border-ink/20 bg-white shadow" />
+          <figure key={src} className="m-0 shrink-0">
+            <img src={src} alt={`Página ${i + 1}`} className="h-48 w-auto rounded-sm bg-white shadow-sm ring-1 ring-slate-200" />
+            <figcaption className="mt-1.5 text-center text-[11px] text-slate-500">Página {i + 1}</figcaption>
+          </figure>
         ))}
       </div>
-      <p className="mt-0 mb-3 text-xs text-ink/60">
-        {draft ? `${draft.fileName} · ${draft.pages.length} páginas` : `${pages.length} páginas`}
-      </p>
 
-      <div className="flex flex-wrap gap-2">
-        <Btn tone="sun" onClick={() => input.current?.click()} disabled={busy}>
-          {busy ? 'Leyendo el PDF…' : 'Subir PDF nuevo'}
+      <footer className="flex flex-wrap items-center gap-2 border-t border-slate-200 px-5 py-3">
+        <Btn onClick={() => input.current?.click()} disabled={busy}>
+          <Icon name="upload" />
+          {busy ? 'Procesando PDF…' : 'Reemplazar PDF'}
         </Btn>
-        {draft && (
-          <Btn tone="ghost" onClick={() => onDraft(null)}>
+        {draft ? (
+          <Btn variant="ghost" onClick={() => onDraft(null)}>
             Deshacer
           </Btn>
+        ) : (
+          <a
+            href={`${BASE}cv/${current.pdf}?v=${cv.version}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 no-underline hover:underline"
+          >
+            Abrir PDF actual
+            <Icon name="external" className="h-3.5 w-3.5" />
+          </a>
         )}
-      </div>
-      {error && <p className="mt-2 mb-0 text-sm font-bold text-berry">{error}</p>}
+        <span className={`text-xs text-slate-500 ${draft ? 'ml-auto' : 'hidden'}`}>{pages.length} páginas</span>
+      </footer>
+      {error && <p className="m-0 border-t border-red-100 bg-red-50 px-5 py-2.5 text-sm text-red-700">{error}</p>}
       <input
         ref={input}
         type="file"
@@ -115,6 +112,6 @@ function CvCard({
           if (f) void pick(f)
         }}
       />
-    </div>
+    </section>
   )
 }
